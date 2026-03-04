@@ -45,6 +45,17 @@ const ProfilePage = () => {
             দৈনিক লক্ষ্য: <span className="font-bold text-primary">{profile.daily_calorie_target} ক্যাল</span>
           </p>
           <p className="text-xs text-muted-foreground mt-1">{user?.email}</p>
+          <div className="mt-3 flex items-center gap-2">
+            {profile.subscription_status === "premium" ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">
+                <Crown className="h-3 w-3" /> প্রিমিয়াম সদস্য
+              </span>
+            ) : (
+              <span className="inline-flex items-center rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+                ফ্রি প্ল্যান
+              </span>
+            )}
+          </div>
         </CardContent>
       </Card>
       <Card>
@@ -59,7 +70,9 @@ const ProfilePage = () => {
           ))}
         </CardContent>
       </Card>
-      <Button variant="outline" className="w-full gap-2" onClick={() => navigate("/paywall")}><Crown className="h-4 w-4" /> প্রিমিয়াম আপগ্রেড</Button>
+      {profile.subscription_status !== "premium" && (
+        <Button variant="outline" className="w-full gap-2" onClick={() => navigate("/paywall")}><Crown className="h-4 w-4" /> প্রিমিয়াম আপগ্রেড</Button>
+      )}
       <Button variant="ghost" className="w-full gap-2 text-destructive" onClick={async () => { await signOut(); navigate("/login"); }}>
         <LogOut className="h-4 w-4" /> লগ আউট
       </Button>
