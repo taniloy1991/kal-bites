@@ -1,72 +1,75 @@
 
 
-# KalBites — বাংলা ক্যালোরি ট্র্যাকার
+# KalBites ফুল ফিচার ইমপ্লিমেন্টেশন প্ল্যান
 
-A mobile-first PWA for Bangladeshi users to track calories by snapping food photos with AI-powered nutritional analysis.
+আগের আলোচনায় উল্লেখ করা ৮টি ফিচার একে একে যোগ করা হবে। এগুলো বড় পরিবর্তন, তাই আমরা ২-৩টি করে ব্যাচে করব। প্রথম ব্যাচে সবচেয়ে গুরুত্বপূর্ণ ফিচারগুলো আগে।
 
-## Design System
-- **Theme**: Clean, minimal with green health palette (primary green, soft backgrounds)
-- **Typography**: Bangla-first UI with Noto Sans Bengali font
-- **Layout**: Bottom tab navigation, card-based content, mobile-optimized (max-width container)
+---
 
-## Screens & Features
+## ব্যাচ ১ (এই ধাপে)
 
-### 1. Onboarding Flow (3-4 steps)
-- Welcome screen with app intro in Bangla
-- Health goal selection (ওজন কমানো / বাড়ানো / রক্ষা করা)
-- Basic info: age, weight, height, activity level
-- Auto-calculated daily calorie target using Mifflin-St Jeor formula
+### ১. পাসওয়ার্ড রিসেট (ভুলে গেছি)
+- Login পেজে "পাসওয়ার্ড ভুলে গেছেন?" লিংক যোগ
+- নতুন `/forgot-password` পেজ তৈরি — ইমেইল ইনপুট দিয়ে `supabase.auth.resetPasswordForEmail()` কল
+- নতুন `/reset-password` পেজ তৈরি — নতুন পাসওয়ার্ড সেট করার ফর্ম, `supabase.auth.updateUser()` ব্যবহার
+- `AuthContext`-এ `onAuthStateChange` এ `PASSWORD_RECOVERY` ইভেন্ট ধরে `/reset-password` এ রিডাইরেক্ট
+- রাউট রেজিস্ট্রেশন App.tsx-এ
 
-### 2. Dashboard (হোম)
-- Daily calorie ring/progress indicator
-- Macro breakdown (protein, carbs, fat) progress bars
-- Today's logged meals list
-- Quick-action button to scan food
+### ২. প্রোফাইল এডিট
+- ProfilePage-এ "এডিট" বাটন যোগ
+- নতুন `/edit-profile` পেজ বা Dialog তৈরি — ওজন, উচ্চতা, বয়স, কার্যকলাপ, লক্ষ্য পরিবর্তন করা যাবে
+- সেভ করার সময় `calculateDailyCalories()` ফাংশন দিয়ে নতুন ক্যালোরি টার্গেট অটো-ক্যালকুলেট
+- `updateProfile()` API কল করে ডেটাবেসে আপডেট
 
-### 3. Camera / Food Scan
-- Camera capture or photo upload
-- AI analysis via Lovable AI (Gemini) to identify Bangladeshi food items
-- Returns estimated calories, protein, carbs, fat per serving
+### ৩. ওয়াটার ট্র্যাকার
+- DB: `water_logs` টেবিল তৈরি (user_id, glasses, log_date) + RLS
+- Dashboard-এ ওয়াটার উইজেট — গ্লাস কাউন্টার (+/- বাটন), দৈনিক লক্ষ্য ৮ গ্লাস
+- `lib/api.ts`-এ water log CRUD ফাংশন
 
-### 4. Result Screen
-- Show identified food with nutritional breakdown
-- Allow portion size adjustment
-- "Add to log" button with meal type selection (সকাল/দুপুর/রাত/স্ন্যাকস)
+### ৪. পুনরায় যোগ বাটন (Quick Re-add)
+- FoodLog পেজে প্রতিটি আইটেমের পাশে "আবার যোগ" বাটন
+- Dashboard-এ "সাম্প্রতিক খাবার" সেকশন — গত ৩ দিনের ইউনিক খাবার থেকে দ্রুত যোগ
+- ক্লিকে meal type সিলেক্ট করে আজকের তারিখে নতুন log তৈরি
 
-### 5. Manual Food Search
-- Searchable Bangladeshi food database (rice, dal, fish curry, paratha, etc.)
-- Pre-populated with ~100+ common Bangladeshi foods and their nutrition data
-- Quick add to meal log
+## ব্যাচ ২ (পরের ধাপে)
 
-### 6. Food Log (খাদ্য তালিকা)
-- Daily meal log grouped by meal type
-- Edit/delete entries
-- Daily totals summary
+### ৫. BMI ও হেলথ টিপস
+- ProfilePage ও ProgressPage-এ BMI ক্যালকুলেশন ও ভিজ্যুয়াল ইনডিকেটর
+- Lovable AI (Gemini Flash) দিয়ে ব্যক্তিগত পুষ্টি টিপস — edge function এ কল
 
-### 7. Progress (অগ্রগতি)
-- Weekly/monthly calorie intake charts using Recharts
-- Weight tracking with trend line
-- Goal vs actual comparison
+### ৬. ডেটা এক্সপোর্ট (CSV)
+- ProgressPage-এ "ডাউনলোড" বাটন — সাপ্তাহিক/মাসিক ডেটা CSV ফরম্যাটে
 
-### 8. Profile (প্রোফাইল)
-- Edit health info and goals
-- Recalculate daily target
-- Subscription status
-- Language preference
+### ৭. নোটিফিকেশন / রিমাইন্ডার
+- PWA push notification API দিয়ে মিল রিমাইন্ডার
+- সেটিংস পেজে সময় কনফিগার
 
-### 9. Paywall
-- Free tier: 3 AI scans/day, basic logging
-- Premium: unlimited scans, detailed analytics, ad-free
-- Stripe subscription integration
+### ৮. মাল্টি-ল্যাংগুয়েজ সাপোর্ট
+- i18n context তৈরি — বাংলা/English টগল
+- সব টেক্সট translation ফাইলে সরানো
 
-## Backend (Supabase + Lovable Cloud)
-- **Auth**: Email/password signup
-- **Database**: profiles, food_items, meal_logs, daily_summaries tables
-- **Edge Functions**: AI food analysis endpoint using Lovable AI
-- **Storage**: Food photo uploads
+---
 
-## PWA Setup
-- Installable from browser with manifest & service worker
-- Offline-capable for viewing logged meals
-- Green-themed app icon and splash screen
+## টেকনিক্যাল সারাংশ
+
+**ডেটাবেস পরিবর্তন:**
+- নতুন `water_logs` টেবিল + RLS policies
+
+**নতুন ফাইল:**
+- `src/pages/ForgotPassword.tsx`
+- `src/pages/ResetPassword.tsx`
+- `src/pages/EditProfile.tsx`
+
+**পরিবর্তিত ফাইল:**
+- `src/App.tsx` — নতুন রাউট
+- `src/contexts/AuthContext.tsx` — PASSWORD_RECOVERY হ্যান্ডলিং
+- `src/pages/Login.tsx` — "ভুলে গেছেন?" লিংক
+- `src/pages/ProfilePage.tsx` — এডিট বাটন
+- `src/pages/Dashboard.tsx` — ওয়াটার উইজেট + সাম্প্রতিক খাবার
+- `src/pages/FoodLog.tsx` — পুনরায় যোগ বাটন
+- `src/lib/api.ts` — water log + recent meals ফাংশন
+
+---
+
+অনুমোদন দিলে ব্যাচ ১ (৪টি ফিচার) দিয়ে শুরু করব।
 
