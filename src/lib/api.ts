@@ -1,0 +1,125 @@
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables, TablesInsert } from "@/integrations/supabase/types";
+
+export type Profile = Tables<"profiles">;
+export type MealLog = Tables<"meal_logs">;
+export type FoodItem = Tables<"food_items">;
+export type DailySummary = Tables<"daily_summaries">;
+
+// ---- Profiles ----
+
+export async function getProfile(userId: string): Promise<Profile | null> {
+  const { data } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("user_id", userId)
+    .single();
+  return data;
+}
+
+export async function updateProfile(userId: string, updates: Partial<Omit<Profile, "id" | "user_id" | "created_at" | "updated_at">>) {
+  const { data, error } = await supabase
+    .from("profiles")
+    .update(updates)
+    .eq("user_id", userId)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function isProfileComplete(userId: string): Promise<boolean> {
+  const profile = await getProfile(userId);
+  return !!profile && profile.name !== "" && profile.daily_calorie_target > 0;
+}
+
+// ---- Meal Logs ----
+
+export async function addMealLog(entry: TablesInsert<"meal_logs">) {
+  const { data, error } = await supabase
+    .from("meal_logs")
+    .insert(entry)
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function getTodayMealLogs(userId: string): Promise<MealLog[]> {
+  const today = new Date().toISOString().split("T")[0];
+  const { data } = await supabase
+    .from("meal_logs")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("log_date", today)
+    .order("created_at", { ascending: true });
+  return data || [];
+}
+
+export async function getMealLogsByDate(userId: string, date: string): Promise<MealLog[]> {
+  const { data } = await supabase
+    .from("meal_logs")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("log_date", date)
+    .order("created_at", { ascending: true });
+  return data || [];
+}
+
+export async function deleteMealLog(id: string) {
+  const { error } = await supabase.from("meal_logs").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function getWeeklyMealData(userId: string) {
+  const weekAgo = new Date();
+  weekAgo.setDate(weekAgo.getDate() - 6);
+  const startDate = weekAgo.toISOString().split("T")[0];
+
+  const { data } = await supabase
+    .from("meal_logs")
+    .select("log_date, calories")
+    .eq("user_id", userId)
+    .gte("log_date", startDate)
+    .order("log_date", { ascending: true });
+
+  const result: { date: string; calories: number }[] = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().split("T")[0];
+    const dayMeals = (data || []).filter((m) => m.log_date === dateStr);
+    result.push({
+      date: dateStr,
+      calories: dayMeals.reduce((s, m) => s + m.calories, 0),
+    });
+  }
+  return result;
+}
+
+// ---- Food Items ----
+
+export async function searchFoodItems(query: string): Promise<FoodItem[]> {
+  if (!query) {
+    const { data } = await supabase.from("food_items").select("*").limit(20);
+    return data || [];
+  }
+  const { data } = await supabase
+    .from("food_items")
+    .select("*")
+    .or(`name.ilike.%${query}%,name_en.ilike.%${query}%,category.ilike.%${query}%`);
+  return data || [];
+}
+
+// ---- Today Summary Helper ----
+
+export async function getTodaySummary(userId: string) {
+  const meals = await getTodayMealLogs(userId);
+  return {
+    calories: meals.reduce((s, m) => s + m.calories, 0),
+    protein: meals.reduce((s, m) => s + Number(m.protein), 0),
+    carbs: meals.reduce((s, m) => s + Number(m.carbs), 0),
+    fat: meals.reduce((s, m) => s + Number(m.fat), 0),
+    meals,
+  };
+}
