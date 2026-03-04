@@ -51,7 +51,12 @@ const Login = () => {
               <LogIn className="h-4 w-4" /> {loading ? "লগইন হচ্ছে..." : "লগইন"}
             </Button>
           </form>
-          <p className="mt-4 text-center text-sm text-muted-foreground">
+          <p className="mt-2 text-center text-sm">
+            <Link to="/forgot-password" className="text-muted-foreground hover:text-primary hover:underline">
+              পাসওয়ার্ড ভুলে গেছেন?
+            </Link>
+          </p>
+          <p className="mt-3 text-center text-sm text-muted-foreground">
             অ্যাকাউন্ট নেই?{" "}
             <Link to="/signup" className="font-medium text-primary hover:underline">
               সাইন আপ করুন

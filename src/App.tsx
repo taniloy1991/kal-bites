@@ -8,6 +8,8 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import AppLayout from "@/components/AppLayout";
 import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
+import ForgotPassword from "@/pages/ForgotPassword";
+import ResetPassword from "@/pages/ResetPassword";
 import Onboarding from "@/pages/Onboarding";
 import Dashboard from "@/pages/Dashboard";
 import CameraPage from "@/pages/CameraPage";
@@ -16,6 +18,7 @@ import FoodSearch from "@/pages/FoodSearch";
 import FoodLog from "@/pages/FoodLog";
 import ProgressPage from "@/pages/ProgressPage";
 import ProfilePage from "@/pages/ProfilePage";
+import EditProfile from "@/pages/EditProfile";
 import Paywall from "@/pages/Paywall";
 import InstallPage from "@/pages/InstallPage";
 import AdminPayments from "@/pages/AdminPayments";
@@ -41,6 +44,8 @@ const App = () => (
             <Route path="/" element={<RootRedirect />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/install" element={<InstallPage />} />
             <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
             <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
@@ -51,6 +56,7 @@ const App = () => (
               <Route path="/food-log" element={<FoodLog />} />
               <Route path="/progress" element={<ProgressPage />} />
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/edit-profile" element={<EditProfile />} />
               <Route path="/paywall" element={<Paywall />} />
             </Route>
             <Route path="/admin/payments" element={<ProtectedRoute><AdminPayments /></ProtectedRoute>} />

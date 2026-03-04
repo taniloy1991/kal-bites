@@ -123,3 +123,51 @@ export async function getTodaySummary(userId: string) {
     meals,
   };
 }
+
+// ---- Water Logs ----
+
+export async function getTodayWaterLog(userId: string) {
+  const today = new Date().toISOString().split("T")[0];
+  const { data } = await supabase
+    .from("water_logs")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("log_date", today)
+    .single();
+  return data;
+}
+
+export async function upsertWaterLog(userId: string, glasses: number) {
+  const today = new Date().toISOString().split("T")[0];
+  const { data, error } = await supabase
+    .from("water_logs")
+    .upsert({ user_id: userId, log_date: today, glasses }, { onConflict: "user_id,log_date" })
+    .select()
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+// ---- Recent Meals (for Quick Re-add) ----
+
+export async function getRecentUniqueMeals(userId: string, days = 3): Promise<MealLog[]> {
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
+  const { data } = await supabase
+    .from("meal_logs")
+    .select("*")
+    .eq("user_id", userId)
+    .gte("log_date", startDate.toISOString().split("T")[0])
+    .order("created_at", { ascending: false });
+  
+  // Deduplicate by name
+  const seen = new Set<string>();
+  const unique: MealLog[] = [];
+  for (const m of data || []) {
+    if (!seen.has(m.name)) {
+      seen.add(m.name);
+      unique.push(m);
+    }
+  }
+  return unique.slice(0, 10);
+}

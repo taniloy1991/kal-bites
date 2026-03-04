@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Trash2, RotateCcw } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/AuthContext";
-import { getTodaySummary, deleteMealLog, type MealLog } from "@/lib/api";
+import { getTodaySummary, deleteMealLog, addMealLog, type MealLog } from "@/lib/api";
 import { mealTypeLabels, type MealType } from "@/lib/meal-store";
 import { toast } from "sonner";
 
@@ -11,6 +13,9 @@ const FoodLog = () => {
   const { user } = useAuth();
   const [summary, setSummary] = useState({ calories: 0, protein: 0, carbs: 0, fat: 0, meals: [] as MealLog[] });
   const [loading, setLoading] = useState(true);
+  const [readdMeal, setReaddMeal] = useState<MealLog | null>(null);
+  const [readdType, setReaddType] = useState<MealType>("lunch");
+  const [readdLoading, setReaddLoading] = useState(false);
 
   const load = async () => {
     if (!user) return;
@@ -62,13 +67,60 @@ const FoodLog = () => {
                     <p className="text-sm font-medium">{m.name}</p>
                     <p className="text-xs text-muted-foreground">{m.calories} ক্যাল • P:{Math.round(Number(m.protein))}g C:{Math.round(Number(m.carbs))}g F:{Math.round(Number(m.fat))}g</p>
                   </div>
-                  <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive" onClick={() => handleDelete(m.id)}><Trash2 className="h-4 w-4" /></Button>
+                  <div className="flex gap-1">
+                    <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground" onClick={() => { setReaddMeal(m); setReaddType("lunch"); }}><RotateCcw className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive" onClick={() => handleDelete(m.id)}><Trash2 className="h-4 w-4" /></Button>
+                  </div>
                 </div>
               ))}
             </CardContent>
           </Card>
         ))
       )}
+
+      {/* Re-add Dialog */}
+      <Dialog open={!!readdMeal} onOpenChange={(open) => !open && setReaddMeal(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>খাবার আবার যোগ করুন</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm"><strong>{readdMeal?.name}</strong> — {readdMeal?.calories} ক্যাল</p>
+            <div>
+              <label className="text-sm font-medium text-muted-foreground">মিলের ধরন</label>
+              <Select value={readdType} onValueChange={(v) => setReaddType(v as MealType)}>
+                <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(mealTypeLabels).map(([k, v]) => (
+                    <SelectItem key={k} value={k}>{v}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <Button className="w-full" onClick={async () => {
+              if (!user || !readdMeal) return;
+              setReaddLoading(true);
+              try {
+                await addMealLog({
+                  user_id: user.id,
+                  name: readdMeal.name,
+                  calories: readdMeal.calories,
+                  protein: readdMeal.protein,
+                  carbs: readdMeal.carbs,
+                  fat: readdMeal.fat,
+                  meal_type: readdType,
+                });
+                toast.success(`${readdMeal.name} যোগ হয়েছে!`);
+                setReaddMeal(null);
+                load();
+              } catch {
+                toast.error("যোগ করতে সমস্যা হয়েছে");
+              }
+              setReaddLoading(false);
+            }} disabled={readdLoading}>
+              {readdLoading ? "যোগ হচ্ছে..." : "যোগ করুন"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
