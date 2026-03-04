@@ -16,24 +16,14 @@ type FoodItem = Tables<"food_items">;
 
 interface FoodForm {
   name: string;
-  name_en: string;
   category: string;
-  serving: string;
   calories: number;
-  protein: number;
-  carbs: number;
-  fat: number;
 }
 
 const emptyForm: FoodForm = {
   name: "",
-  name_en: "",
   category: "",
-  serving: "",
   calories: 0,
-  protein: 0,
-  carbs: 0,
-  fat: 0,
 };
 
 const AdminFoodItems = () => {
@@ -77,7 +67,6 @@ const AdminFoodItems = () => {
   const filtered = items.filter(
     (i) =>
       i.name.toLowerCase().includes(search.toLowerCase()) ||
-      i.name_en.toLowerCase().includes(search.toLowerCase()) ||
       i.category.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -91,20 +80,15 @@ const AdminFoodItems = () => {
     setEditingId(item.id);
     setForm({
       name: item.name,
-      name_en: item.name_en,
       category: item.category,
-      serving: item.serving,
       calories: item.calories,
-      protein: item.protein,
-      carbs: item.carbs,
-      fat: item.fat,
     });
     setDialogOpen(true);
   };
 
   const handleSave = async () => {
-    if (!form.name || !form.name_en || !form.category || !form.serving) {
-      toast({ title: "সব ফিল্ড পূরণ করুন", variant: "destructive" });
+    if (!form.name || !form.category) {
+      toast({ title: "নাম ও ক্যাটেগরি পূরণ করুন", variant: "destructive" });
       return;
     }
     setSaving(true);
@@ -114,13 +98,13 @@ const AdminFoodItems = () => {
           .from("food_items")
           .update({
             name: form.name,
-            name_en: form.name_en,
             category: form.category,
-            serving: form.serving,
             calories: form.calories,
-            protein: form.protein,
-            carbs: form.carbs,
-            fat: form.fat,
+            name_en: "",
+            serving: "",
+            protein: 0,
+            carbs: 0,
+            fat: 0,
           })
           .eq("id", editingId);
         if (error) throw error;
@@ -128,13 +112,13 @@ const AdminFoodItems = () => {
       } else {
         const { error } = await supabase.from("food_items").insert({
           name: form.name,
-          name_en: form.name_en,
+          name_en: "",
           category: form.category,
-          serving: form.serving,
+          serving: "",
           calories: form.calories,
-          protein: form.protein,
-          carbs: form.carbs,
-          fat: form.fat,
+          protein: 0,
+          carbs: 0,
+          fat: 0,
         });
         if (error) throw error;
         toast({ title: "✅ নতুন খাবার যোগ হয়েছে" });
@@ -172,22 +156,6 @@ const AdminFoodItems = () => {
 
   if (!user) return <Navigate to="/login" replace />;
   if (!isAdmin) return <Navigate to="/dashboard" replace />;
-
-  const FormField = ({ label, name, type = "text" }: { label: string; name: keyof FoodForm; type?: string }) => (
-    <div className="space-y-1">
-      <Label>{label}</Label>
-      <Input
-        type={type}
-        value={form[name]}
-        onChange={(e) =>
-          setForm((f) => ({
-            ...f,
-            [name]: type === "number" ? Number(e.target.value) : e.target.value,
-          }))
-        }
-      />
-    </div>
-  );
 
   return (
     <div className="mx-auto min-h-screen max-w-4xl bg-background p-4">
@@ -228,9 +196,7 @@ const AdminFoodItems = () => {
                 <TableHeader>
                   <TableRow>
                     <TableHead>নাম</TableHead>
-                    <TableHead>Name (EN)</TableHead>
                     <TableHead>ক্যাটেগরি</TableHead>
-                    <TableHead>সার্ভিং</TableHead>
                     <TableHead>ক্যালোরি</TableHead>
                     <TableHead>অ্যাকশন</TableHead>
                   </TableRow>
@@ -239,9 +205,7 @@ const AdminFoodItems = () => {
                   {filtered.map((item) => (
                     <TableRow key={item.id}>
                       <TableCell className="font-medium">{item.name}</TableCell>
-                      <TableCell>{item.name_en}</TableCell>
                       <TableCell>{item.category}</TableCell>
-                      <TableCell>{item.serving}</TableCell>
                       <TableCell>{item.calories}</TableCell>
                       <TableCell>
                         <div className="flex gap-1">
@@ -273,21 +237,37 @@ const AdminFoodItems = () => {
           <DialogHeader>
             <DialogTitle>{editingId ? "খাবার এডিট করুন" : "নতুন খাবার যোগ করুন"}</DialogTitle>
           </DialogHeader>
-          <div className="grid grid-cols-2 gap-3">
-            <FormField label="নাম (বাংলা)" name="name" />
-            <FormField label="Name (English)" name="name_en" />
-            <FormField label="ক্যাটেগরি" name="category" />
-            <FormField label="সার্ভিং" name="serving" />
-            <FormField label="ক্যালোরি" name="calories" type="number" />
-            <FormField label="প্রোটিন (g)" name="protein" type="number" />
-            <FormField label="কার্বস (g)" name="carbs" type="number" />
-            <FormField label="ফ্যাট (g)" name="fat" type="number" />
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <Label>নাম (বাংলা)</Label>
+              <Input
+                value={form.name}
+                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                placeholder="যেমন: ভাত, ডাল, রুটি"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label>ক্যাটেগরি</Label>
+              <Input
+                value={form.category}
+                onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
+                placeholder="যেমন: ভাত ও রুটি, মাংস"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label>ক্যালোরি</Label>
+              <Input
+                type="number"
+                value={form.calories}
+                onChange={(e) => setForm((f) => ({ ...f, calories: Number(e.target.value) }))}
+              />
+            </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>বাতিল</Button>
-            <Button onClick={handleSave} disabled={saving}>
+          <DialogFooter className="flex-col gap-2 sm:flex-col">
+            <Button className="w-full" onClick={handleSave} disabled={saving}>
               {saving ? "সেভ হচ্ছে..." : editingId ? "আপডেট করুন" : "যোগ করুন"}
             </Button>
+            <Button variant="outline" className="w-full" onClick={() => setDialogOpen(false)}>বাতিল</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
