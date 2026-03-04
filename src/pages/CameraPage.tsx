@@ -3,29 +3,74 @@ import { useNavigate } from "react-router-dom";
 import { Camera, Upload, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      // Strip data:image/...;base64, prefix
+      resolve(result.split(",")[1]);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
 
 const CameraPage = () => {
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
 
-  const handleFile = (file: File) => {
-    const url = URL.createObjectURL(file);
-    setPreview(url);
+  const handleFile = (f: File) => {
+    setFile(f);
+    setPreview(URL.createObjectURL(f));
   };
 
   const handleCapture = () => {
     fileInputRef.current?.click();
   };
 
-  const handleAnalyze = () => {
-    // TODO: Connect to Lovable AI edge function
+  const handleAnalyze = async () => {
+    if (!file) return;
     setAnalyzing(true);
-    setTimeout(() => {
+
+    try {
+      const base64 = await fileToBase64(file);
+
+      const { data, error } = await supabase.functions.invoke("analyze-food", {
+        body: { imageBase64: base64 },
+      });
+
+      if (error) {
+        console.error("Edge function error:", error);
+        toast.error("বিশ্লেষণে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+        setAnalyzing(false);
+        return;
+      }
+
+      if (data?.error) {
+        toast.error(data.error);
+        setAnalyzing(false);
+        return;
+      }
+
+      navigate("/result", {
+        state: {
+          photoUrl: preview,
+          analysis: data,
+        },
+      });
+    } catch (err) {
+      console.error("Analysis error:", err);
+      toast.error("বিশ্লেষণে সমস্যা হয়েছে");
+    } finally {
       setAnalyzing(false);
-      navigate("/result", { state: { photoUrl: preview } });
-    }, 2000);
+    }
   };
 
   return (
@@ -42,8 +87,8 @@ const CameraPage = () => {
         capture="environment"
         className="hidden"
         onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) handleFile(file);
+          const f = e.target.files?.[0];
+          if (f) handleFile(f);
         }}
       />
 
@@ -75,7 +120,7 @@ const CameraPage = () => {
           </>
         ) : (
           <>
-            <Button variant="outline" className="flex-1" onClick={() => setPreview(null)}>
+            <Button variant="outline" className="flex-1" onClick={() => { setPreview(null); setFile(null); }}>
               আবার তুলুন
             </Button>
             <Button className="flex-1 gap-2" onClick={handleAnalyze} disabled={analyzing}>
