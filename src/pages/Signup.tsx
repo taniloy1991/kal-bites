@@ -4,7 +4,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Leaf, UserPlus } from "lucide-react";
+import { UserPlus } from "lucide-react";
+import logo from "@/assets/logo.png";
 import { toast } from "sonner";
 
 const Signup = () => {
@@ -33,11 +34,8 @@ const Signup = () => {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-6">
-      <div className="mb-8 flex flex-col items-center gap-2">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
-          <Leaf className="h-8 w-8 text-primary" />
-        </div>
-        <h1 className="text-2xl font-bold">KalBites</h1>
+      <div className="mb-6 flex flex-col items-center">
+        <img src={logo} alt="KalBites লোগো" className="h-32 w-auto" />
       </div>
 
       <Card className="w-full max-w-sm">
