@@ -8,6 +8,16 @@ import { addMealLog } from "@/lib/api";
 import { type MealType, mealTypeLabels } from "@/lib/meal-store";
 import { toast } from "sonner";
 
+interface FoodAnalysis {
+  name: string;
+  name_en: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  items?: { name: string; calories: number }[];
+}
+
 const ResultPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -15,9 +25,17 @@ const ResultPage = () => {
   const [servings, setServings] = useState(1);
   const [mealType, setMealType] = useState<MealType>("lunch");
 
-  const result = {
-    name: "মুরগির ঝোল ও ভাত",
-    calories: 440, protein: 26, carbs: 50, fat: 15,
+  const analysis = location.state?.analysis as FoodAnalysis | undefined;
+
+  // Fallback if navigated directly
+  const result = analysis || {
+    name: "অজানা খাবার",
+    name_en: "Unknown food",
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    fat: 0,
+    items: [],
   };
 
   const scaled = {
@@ -51,10 +69,20 @@ const ResultPage = () => {
   return (
     <div className="space-y-4 px-4 pt-6">
       <h1 className="text-2xl font-bold">বিশ্লেষণ ফলাফল</h1>
-      {location.state?.photoUrl && <img src={location.state.photoUrl} alt="Food" className="w-full rounded-xl aspect-video object-cover" />}
+
+      {location.state?.photoUrl && (
+        <img src={location.state.photoUrl} alt="Food" className="w-full rounded-xl aspect-video object-cover" />
+      )}
+
       <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-xl">{result.name}</CardTitle></CardHeader>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-xl">{result.name}</CardTitle>
+          {result.name_en && (
+            <p className="text-sm text-muted-foreground">{result.name_en}</p>
+          )}
+        </CardHeader>
         <CardContent className="space-y-4">
+          {/* Nutrition */}
           <div className="grid grid-cols-4 gap-2 text-center">
             {[
               { label: "ক্যালোরি", value: scaled.calories, unit: "" },
@@ -68,25 +96,51 @@ const ResultPage = () => {
               </div>
             ))}
           </div>
+
+          {/* Individual items */}
+          {result.items && result.items.length > 1 && (
+            <div className="rounded-lg bg-muted/50 p-3">
+              <p className="text-xs font-semibold text-muted-foreground mb-2">চিহ্নিত খাবার:</p>
+              {result.items.map((item, i) => (
+                <div key={i} className="flex justify-between text-sm py-0.5">
+                  <span>{item.name}</span>
+                  <span className="text-muted-foreground">{item.calories} ক্যাল</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Servings */}
           <div className="flex items-center justify-between rounded-lg bg-muted p-3">
             <span className="text-sm font-medium">পরিমাণ</span>
             <div className="flex items-center gap-3">
-              <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => setServings(Math.max(0.5, servings - 0.5))}><Minus className="h-4 w-4" /></Button>
+              <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => setServings(Math.max(0.5, servings - 0.5))}>
+                <Minus className="h-4 w-4" />
+              </Button>
               <span className="w-8 text-center font-bold">{servings}</span>
-              <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => setServings(servings + 0.5)}><Plus className="h-4 w-4" /></Button>
+              <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => setServings(servings + 0.5)}>
+                <Plus className="h-4 w-4" />
+              </Button>
             </div>
           </div>
+
+          {/* Meal Type */}
           <div>
             <p className="mb-2 text-sm font-medium">কোন বেলার খাবার?</p>
             <div className="grid grid-cols-4 gap-2">
               {(Object.entries(mealTypeLabels) as [MealType, string][]).map(([key, label]) => (
-                <Button key={key} size="sm" variant={mealType === key ? "default" : "outline"} className="text-xs" onClick={() => setMealType(key)}>{label}</Button>
+                <Button key={key} size="sm" variant={mealType === key ? "default" : "outline"} className="text-xs" onClick={() => setMealType(key)}>
+                  {label}
+                </Button>
               ))}
             </div>
           </div>
         </CardContent>
       </Card>
-      <Button className="w-full gap-2" size="lg" onClick={handleAdd}><Check className="h-4 w-4" /> খাবার যোগ করুন</Button>
+
+      <Button className="w-full gap-2" size="lg" onClick={handleAdd}>
+        <Check className="h-4 w-4" /> খাবার যোগ করুন
+      </Button>
     </div>
   );
 };
