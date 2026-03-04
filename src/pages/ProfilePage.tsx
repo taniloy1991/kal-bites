@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { User, Target, Activity, Ruler, Weight, Crown, LogOut } from "lucide-react";
+import { User, Target, Activity, Ruler, Weight, Crown, LogOut, Pencil } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -70,6 +70,9 @@ const ProfilePage = () => {
           ))}
         </CardContent>
       </Card>
+      <Button variant="outline" className="w-full gap-2" onClick={() => navigate("/edit-profile")}>
+        <Pencil className="h-4 w-4" /> প্রোফাইল সম্পাদনা
+      </Button>
       {profile.subscription_status !== "premium" && (
         <Button variant="outline" className="w-full gap-2" onClick={() => navigate("/paywall")}><Crown className="h-4 w-4" /> প্রিমিয়াম আপগ্রেড</Button>
       )}

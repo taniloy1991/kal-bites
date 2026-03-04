@@ -1,0 +1,66 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import logo from "@/assets/logo.png";
+import { toast } from "sonner";
+
+const ResetPassword = () => {
+  const navigate = useNavigate();
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password !== confirm) {
+      toast.error("পাসওয়ার্ড মিলছে না");
+      return;
+    }
+    if (password.length < 6) {
+      toast.error("পাসওয়ার্ড কমপক্ষে ৬ অক্ষর হতে হবে");
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.updateUser({ password });
+    setLoading(false);
+    if (error) {
+      toast.error("সমস্যা হয়েছে: " + error.message);
+    } else {
+      toast.success("পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!");
+      navigate("/dashboard");
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center px-6">
+      <div className="mb-6 flex flex-col items-center">
+        <img src={logo} alt="KalBites লোগো" className="h-32 w-auto" />
+      </div>
+      <Card className="w-full max-w-sm">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-center text-xl">নতুন পাসওয়ার্ড সেট করুন</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="text-sm font-medium text-muted-foreground">নতুন পাসওয়ার্ড</label>
+              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="mt-1" required />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-muted-foreground">পাসওয়ার্ড নিশ্চিত করুন</label>
+              <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="••••••••" className="mt-1" required />
+            </div>
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? "সেভ হচ্ছে..." : "পাসওয়ার্ড সেভ করুন"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default ResetPassword;
