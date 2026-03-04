@@ -134,6 +134,42 @@ export type Database = {
         }
         Relationships: []
       }
+      payments: {
+        Row: {
+          amount: number
+          bkash_number: string
+          created_at: string
+          id: string
+          plan: string
+          status: string
+          transaction_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          bkash_number: string
+          created_at?: string
+          id?: string
+          plan?: string
+          status?: string
+          transaction_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          bkash_number?: string
+          created_at?: string
+          id?: string
+          plan?: string
+          status?: string
+          transaction_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           activity_level: string
@@ -145,6 +181,7 @@ export type Database = {
           height_cm: number
           id: string
           name: string
+          subscription_status: string
           updated_at: string
           user_id: string
           weight_kg: number
@@ -159,6 +196,7 @@ export type Database = {
           height_cm?: number
           id?: string
           name?: string
+          subscription_status?: string
           updated_at?: string
           user_id: string
           weight_kg?: number
@@ -173,6 +211,7 @@ export type Database = {
           height_cm?: number
           id?: string
           name?: string
+          subscription_status?: string
           updated_at?: string
           user_id?: string
           weight_kg?: number
