@@ -18,6 +18,7 @@ import ProgressPage from "@/pages/ProgressPage";
 import ProfilePage from "@/pages/ProfilePage";
 import Paywall from "@/pages/Paywall";
 import InstallPage from "@/pages/InstallPage";
+import AdminPayments from "@/pages/AdminPayments";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -51,6 +52,7 @@ const App = () => (
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/paywall" element={<Paywall />} />
             </Route>
+            <Route path="/admin/payments" element={<ProtectedRoute><AdminPayments /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
