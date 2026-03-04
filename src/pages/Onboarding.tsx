@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { Leaf, Target, ArrowRight, Sparkles } from "lucide-react";
+import { Target, ArrowRight, Sparkles } from "lucide-react";
+import logo from "@/assets/logo.png";
 import { useAuth } from "@/contexts/AuthContext";
 import { updateProfile } from "@/lib/api";
 import { calculateDailyCalories, type HealthGoal, type ActivityLevel, type Gender } from "@/lib/onboarding-store";
@@ -63,10 +64,7 @@ const Onboarding = () => {
     <div className="flex min-h-screen flex-col items-center justify-center px-6 py-10">
       {step === 0 && (
         <div className="flex flex-col items-center gap-6 text-center animate-in fade-in">
-          <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10">
-            <Leaf className="h-10 w-10 text-primary" />
-          </div>
-          <h1 className="text-3xl font-bold">KalBites</h1>
+          <img src={logo} alt="KalBites লোগো" className="h-40 w-auto" />
           <p className="text-lg text-muted-foreground leading-relaxed">
             খাবারের ছবি তুলুন, AI দিয়ে ক্যালোরি জানুন।
             <br />সহজে সুস্থ থাকুন! 🇧🇩
