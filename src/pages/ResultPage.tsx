@@ -3,22 +3,21 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { Check, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { addMeal, type MealType, mealTypeLabels } from "@/lib/meal-store";
+import { useAuth } from "@/contexts/AuthContext";
+import { addMealLog } from "@/lib/api";
+import { type MealType, mealTypeLabels } from "@/lib/meal-store";
 import { toast } from "sonner";
 
 const ResultPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user } = useAuth();
   const [servings, setServings] = useState(1);
   const [mealType, setMealType] = useState<MealType>("lunch");
 
-  // Mock result — will be replaced by AI response
   const result = {
     name: "মুরগির ঝোল ও ভাত",
-    calories: 440,
-    protein: 26,
-    carbs: 50,
-    fat: 15,
+    calories: 440, protein: 26, carbs: 50, fat: 15,
   };
 
   const scaled = {
@@ -28,31 +27,34 @@ const ResultPage = () => {
     fat: Math.round(result.fat * servings),
   };
 
-  const handleAdd = () => {
-    addMeal({
-      name: result.name,
-      ...scaled,
-      mealType,
-      date: new Date().toISOString().split("T")[0],
-    });
-    toast.success("খাবার যোগ করা হয়েছে!");
-    navigate("/dashboard");
+  const handleAdd = async () => {
+    if (!user) return;
+    try {
+      await addMealLog({
+        user_id: user.id,
+        name: result.name,
+        calories: scaled.calories,
+        protein: scaled.protein,
+        carbs: scaled.carbs,
+        fat: scaled.fat,
+        meal_type: mealType,
+        log_date: new Date().toISOString().split("T")[0],
+        photo_url: location.state?.photoUrl || null,
+      });
+      toast.success("খাবার যোগ করা হয়েছে!");
+      navigate("/dashboard");
+    } catch {
+      toast.error("যোগ করতে সমস্যা হয়েছে");
+    }
   };
 
   return (
     <div className="space-y-4 px-4 pt-6">
       <h1 className="text-2xl font-bold">বিশ্লেষণ ফলাফল</h1>
-
-      {location.state?.photoUrl && (
-        <img src={location.state.photoUrl} alt="Food" className="w-full rounded-xl aspect-video object-cover" />
-      )}
-
+      {location.state?.photoUrl && <img src={location.state.photoUrl} alt="Food" className="w-full rounded-xl aspect-video object-cover" />}
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-xl">{result.name}</CardTitle>
-        </CardHeader>
+        <CardHeader className="pb-2"><CardTitle className="text-xl">{result.name}</CardTitle></CardHeader>
         <CardContent className="space-y-4">
-          {/* Nutrition */}
           <div className="grid grid-cols-4 gap-2 text-center">
             {[
               { label: "ক্যালোরি", value: scaled.calories, unit: "" },
@@ -66,44 +68,25 @@ const ResultPage = () => {
               </div>
             ))}
           </div>
-
-          {/* Servings */}
           <div className="flex items-center justify-between rounded-lg bg-muted p-3">
             <span className="text-sm font-medium">পরিমাণ</span>
             <div className="flex items-center gap-3">
-              <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => setServings(Math.max(0.5, servings - 0.5))}>
-                <Minus className="h-4 w-4" />
-              </Button>
+              <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => setServings(Math.max(0.5, servings - 0.5))}><Minus className="h-4 w-4" /></Button>
               <span className="w-8 text-center font-bold">{servings}</span>
-              <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => setServings(servings + 0.5)}>
-                <Plus className="h-4 w-4" />
-              </Button>
+              <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => setServings(servings + 0.5)}><Plus className="h-4 w-4" /></Button>
             </div>
           </div>
-
-          {/* Meal Type */}
           <div>
             <p className="mb-2 text-sm font-medium">কোন বেলার খাবার?</p>
             <div className="grid grid-cols-4 gap-2">
               {(Object.entries(mealTypeLabels) as [MealType, string][]).map(([key, label]) => (
-                <Button
-                  key={key}
-                  size="sm"
-                  variant={mealType === key ? "default" : "outline"}
-                  className="text-xs"
-                  onClick={() => setMealType(key)}
-                >
-                  {label}
-                </Button>
+                <Button key={key} size="sm" variant={mealType === key ? "default" : "outline"} className="text-xs" onClick={() => setMealType(key)}>{label}</Button>
               ))}
             </div>
           </div>
         </CardContent>
       </Card>
-
-      <Button className="w-full gap-2" size="lg" onClick={handleAdd}>
-        <Check className="h-4 w-4" /> খাবার যোগ করুন
-      </Button>
+      <Button className="w-full gap-2" size="lg" onClick={handleAdd}><Check className="h-4 w-4" /> খাবার যোগ করুন</Button>
     </div>
   );
 };

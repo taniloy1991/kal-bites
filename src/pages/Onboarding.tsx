@@ -4,16 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Leaf, Target, ArrowRight, Sparkles } from "lucide-react";
-import {
-  type HealthGoal,
-  type ActivityLevel,
-  type Gender,
-  saveProfile,
-  calculateDailyCalories,
-} from "@/lib/onboarding-store";
+import { useAuth } from "@/contexts/AuthContext";
+import { updateProfile } from "@/lib/api";
+import { calculateDailyCalories, type HealthGoal, type ActivityLevel, type Gender } from "@/lib/onboarding-store";
+import { toast } from "sonner";
 
 const Onboarding = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [step, setStep] = useState(0);
   const [goal, setGoal] = useState<HealthGoal>("maintain");
   const [gender, setGender] = useState<Gender>("male");
@@ -37,24 +35,32 @@ const Onboarding = () => {
     { value: "very_active", label: "অতি সক্রিয় (দিনে ২ বার)" },
   ];
 
-  const handleFinish = () => {
-    const profileBase = {
-      name,
-      gender,
-      age: Number(age),
-      weightKg: Number(weight),
-      heightCm: Number(height),
-      activityLevel,
-      goal,
-    };
-    const dailyCalorieTarget = calculateDailyCalories(profileBase);
-    saveProfile({ ...profileBase, dailyCalorieTarget });
-    navigate("/dashboard");
+  const dailyTarget = calculateDailyCalories({
+    name, gender, age: Number(age), weightKg: Number(weight), heightCm: Number(height), activityLevel, goal,
+  });
+
+  const handleFinish = async () => {
+    if (!user) return;
+    try {
+      await updateProfile(user.id, {
+        name,
+        gender,
+        age: Number(age),
+        weight_kg: Number(weight),
+        height_cm: Number(height),
+        activity_level: activityLevel,
+        goal,
+        daily_calorie_target: dailyTarget,
+      });
+      toast.success("প্রোফাইল সেটআপ সম্পন্ন!");
+      navigate("/dashboard");
+    } catch (err) {
+      toast.error("প্রোফাইল সেভ করতে সমস্যা হয়েছে");
+    }
   };
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-6 py-10">
-      {/* Step 0: Welcome */}
       {step === 0 && (
         <div className="flex flex-col items-center gap-6 text-center animate-in fade-in">
           <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10">
@@ -63,8 +69,7 @@ const Onboarding = () => {
           <h1 className="text-3xl font-bold">KalBites</h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
             খাবারের ছবি তুলুন, AI দিয়ে ক্যালোরি জানুন।
-            <br />
-            সহজে সুস্থ থাকুন! 🇧🇩
+            <br />সহজে সুস্থ থাকুন! 🇧🇩
           </p>
           <Button size="lg" className="mt-4 w-full gap-2" onClick={() => setStep(1)}>
             শুরু করুন <ArrowRight className="h-4 w-4" />
@@ -72,7 +77,6 @@ const Onboarding = () => {
         </div>
       )}
 
-      {/* Step 1: Name & Gender */}
       {step === 1 && (
         <div className="w-full max-w-sm space-y-6 animate-in fade-in">
           <h2 className="text-2xl font-bold text-center">আপনার তথ্য</h2>
@@ -85,11 +89,7 @@ const Onboarding = () => {
               <label className="text-sm font-medium text-muted-foreground">লিঙ্গ</label>
               <div className="mt-2 grid grid-cols-2 gap-3">
                 {(["male", "female"] as Gender[]).map((g) => (
-                  <Card
-                    key={g}
-                    className={`cursor-pointer transition-all ${gender === g ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "hover:border-primary/30"}`}
-                    onClick={() => setGender(g)}
-                  >
+                  <Card key={g} className={`cursor-pointer transition-all ${gender === g ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "hover:border-primary/30"}`} onClick={() => setGender(g)}>
                     <CardContent className="flex items-center justify-center p-4 text-center">
                       <span className="text-lg">{g === "male" ? "👨 পুরুষ" : "👩 মহিলা"}</span>
                     </CardContent>
@@ -104,7 +104,6 @@ const Onboarding = () => {
         </div>
       )}
 
-      {/* Step 2: Health Goal */}
       {step === 2 && (
         <div className="w-full max-w-sm space-y-6 animate-in fade-in">
           <div className="text-center">
@@ -113,11 +112,7 @@ const Onboarding = () => {
           </div>
           <div className="space-y-3">
             {goals.map((g) => (
-              <Card
-                key={g.value}
-                className={`cursor-pointer transition-all ${goal === g.value ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "hover:border-primary/30"}`}
-                onClick={() => setGoal(g.value)}
-              >
+              <Card key={g.value} className={`cursor-pointer transition-all ${goal === g.value ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "hover:border-primary/30"}`} onClick={() => setGoal(g.value)}>
                 <CardContent className="flex items-center gap-4 p-4">
                   <span className="text-2xl">{g.emoji}</span>
                   <span className="text-lg font-medium">{g.label}</span>
@@ -131,7 +126,6 @@ const Onboarding = () => {
         </div>
       )}
 
-      {/* Step 3: Body Stats */}
       {step === 3 && (
         <div className="w-full max-w-sm space-y-6 animate-in fade-in">
           <h2 className="text-2xl font-bold text-center">শারীরিক তথ্য</h2>
@@ -152,11 +146,7 @@ const Onboarding = () => {
               <label className="text-sm font-medium text-muted-foreground">কার্যকলাপ</label>
               <div className="mt-2 space-y-2">
                 {activities.map((a) => (
-                  <Card
-                    key={a.value}
-                    className={`cursor-pointer transition-all ${activityLevel === a.value ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "hover:border-primary/30"}`}
-                    onClick={() => setActivityLevel(a.value)}
-                  >
+                  <Card key={a.value} className={`cursor-pointer transition-all ${activityLevel === a.value ? "border-primary bg-primary/5 ring-2 ring-primary/20" : "hover:border-primary/30"}`} onClick={() => setActivityLevel(a.value)}>
                     <CardContent className="p-3 text-sm">{a.label}</CardContent>
                   </Card>
                 ))}
@@ -169,29 +159,21 @@ const Onboarding = () => {
         </div>
       )}
 
-      {/* Step 4: Result */}
       {step === 4 && (
         <div className="w-full max-w-sm space-y-6 text-center animate-in fade-in">
           <Sparkles className="mx-auto h-12 w-12 text-primary" />
           <h2 className="text-2xl font-bold">আপনার দৈনিক ক্যালোরি লক্ষ্য</h2>
           <div className="rounded-2xl bg-primary/10 p-8">
-            <p className="text-5xl font-bold text-primary">
-              {calculateDailyCalories({
-                name, gender, age: Number(age), weightKg: Number(weight), heightCm: Number(height), activityLevel, goal,
-              })}
-            </p>
+            <p className="text-5xl font-bold text-primary">{dailyTarget}</p>
             <p className="mt-2 text-lg text-muted-foreground">ক্যালোরি / দিন</p>
           </div>
-          <p className="text-sm text-muted-foreground">
-            মিফলিন-সেন্ট জিওর সূত্র দিয়ে হিসাব করা হয়েছে
-          </p>
+          <p className="text-sm text-muted-foreground">মিফলিন-সেন্ট জিওর সূত্র দিয়ে হিসাব করা হয়েছে</p>
           <Button size="lg" className="w-full" onClick={handleFinish}>
             ড্যাশবোর্ডে যান <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </div>
       )}
 
-      {/* Step indicators */}
       {step > 0 && (
         <div className="mt-8 flex gap-2">
           {[1, 2, 3, 4].map((s) => (

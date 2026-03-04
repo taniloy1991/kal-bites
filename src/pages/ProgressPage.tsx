@@ -1,30 +1,34 @@
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, CartesianGrid } from "recharts";
-import { getWeeklyData } from "@/lib/meal-store";
-import { getProfile } from "@/lib/onboarding-store";
+import { useAuth } from "@/contexts/AuthContext";
+import { getWeeklyMealData, getProfile, type Profile } from "@/lib/api";
 
 const ProgressPage = () => {
-  const weekly = getWeeklyData();
-  const profile = getProfile();
-  const target = profile?.dailyCalorieTarget || 2000;
+  const { user } = useAuth();
+  const [weekly, setWeekly] = useState<{ date: string; calories: number }[]>([]);
+  const [profile, setProfile] = useState<Profile | null>(null);
 
+  useEffect(() => {
+    if (!user) return;
+    Promise.all([getWeeklyMealData(user.id), getProfile(user.id)]).then(([w, p]) => {
+      setWeekly(w);
+      setProfile(p);
+    });
+  }, [user]);
+
+  const target = profile?.daily_calorie_target || 2000;
   const chartData = weekly.map((d) => ({
     day: new Date(d.date).toLocaleDateString("bn-BD", { weekday: "short" }),
     calories: d.calories,
-    target,
   }));
-
-  const avgCalories = Math.round(weekly.reduce((s, d) => s + d.calories, 0) / 7);
+  const avgCalories = weekly.length ? Math.round(weekly.reduce((s, d) => s + d.calories, 0) / 7) : 0;
 
   return (
     <div className="space-y-4 px-4 pt-6">
       <h1 className="text-2xl font-bold">অগ্রগতি</h1>
-
-      {/* Weekly Chart */}
       <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">সাপ্তাহিক ক্যালোরি</CardTitle>
-        </CardHeader>
+        <CardHeader className="pb-2"><CardTitle className="text-base">সাপ্তাহিক ক্যালোরি</CardTitle></CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={chartData}>
@@ -36,30 +40,13 @@ const ProgressPage = () => {
           </ResponsiveContainer>
         </CardContent>
       </Card>
-
-      {/* Stats */}
       <div className="grid grid-cols-2 gap-3">
-        <Card>
-          <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold text-primary">{avgCalories}</p>
-            <p className="text-xs text-muted-foreground">দৈনিক গড় ক্যালোরি</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4 text-center">
-            <p className="text-2xl font-bold text-primary">{target}</p>
-            <p className="text-xs text-muted-foreground">দৈনিক লক্ষ্য</p>
-          </CardContent>
-        </Card>
+        <Card><CardContent className="p-4 text-center"><p className="text-2xl font-bold text-primary">{avgCalories}</p><p className="text-xs text-muted-foreground">দৈনিক গড় ক্যালোরি</p></CardContent></Card>
+        <Card><CardContent className="p-4 text-center"><p className="text-2xl font-bold text-primary">{target}</p><p className="text-xs text-muted-foreground">দৈনিক লক্ষ্য</p></CardContent></Card>
       </div>
-
       <Card>
         <CardContent className="p-4 text-center">
-          <p className="text-sm text-muted-foreground">
-            {avgCalories <= target
-              ? "👍 আপনি আপনার লক্ষ্যের মধ্যে আছেন!"
-              : "⚠️ গড় ক্যালোরি লক্ষ্যের চেয়ে বেশি"}
-          </p>
+          <p className="text-sm text-muted-foreground">{avgCalories <= target ? "👍 আপনি আপনার লক্ষ্যের মধ্যে আছেন!" : "⚠️ গড় ক্যালোরি লক্ষ্যের চেয়ে বেশি"}</p>
         </CardContent>
       </Card>
     </div>
