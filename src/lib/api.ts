@@ -97,6 +97,21 @@ export async function getWeeklyMealData(userId: string) {
   return result;
 }
 
+export async function getMonthlyMealData(userId: string) {
+  const monthAgo = new Date();
+  monthAgo.setDate(monthAgo.getDate() - 29);
+  const startDate = monthAgo.toISOString().split("T")[0];
+
+  const { data } = await supabase
+    .from("meal_logs")
+    .select("log_date, calories, protein, carbs, fat, name, meal_type")
+    .eq("user_id", userId)
+    .gte("log_date", startDate)
+    .order("log_date", { ascending: true });
+
+  return data || [];
+}
+
 // ---- Food Items ----
 
 export async function searchFoodItems(query: string): Promise<FoodItem[]> {

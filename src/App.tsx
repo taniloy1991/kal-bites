@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AppLayout from "@/components/AppLayout";
 import Login from "@/pages/Login";
@@ -24,6 +25,8 @@ import InstallPage from "@/pages/InstallPage";
 import AdminPayments from "@/pages/AdminPayments";
 import AdminFoodItems from "@/pages/AdminFoodItems";
 import NotFound from "@/pages/NotFound";
+import { initReminders } from "@/lib/reminders";
+import { useEffect } from "react";
 
 const queryClient = new QueryClient();
 
@@ -33,38 +36,47 @@ const RootRedirect = () => {
   return user ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />;
 };
 
+const AppInit = ({ children }: { children: React.ReactNode }) => {
+  useEffect(() => { initReminders(); }, []);
+  return <>{children}</>;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <AuthProvider>
-          <Routes>
-            <Route path="/" element={<RootRedirect />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/install" element={<InstallPage />} />
-            <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
-            <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/camera" element={<CameraPage />} />
-              <Route path="/result" element={<ResultPage />} />
-              <Route path="/search" element={<FoodSearch />} />
-              <Route path="/food-log" element={<FoodLog />} />
-              <Route path="/progress" element={<ProgressPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
-              <Route path="/edit-profile" element={<EditProfile />} />
-              <Route path="/paywall" element={<Paywall />} />
-            </Route>
-            <Route path="/admin/payments" element={<ProtectedRoute><AdminPayments /></ProtectedRoute>} />
-            <Route path="/admin/food-items" element={<ProtectedRoute><AdminFoodItems /></ProtectedRoute>} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </AuthProvider>
-      </BrowserRouter>
+      <LanguageProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <AuthProvider>
+            <AppInit>
+              <Routes>
+                <Route path="/" element={<RootRedirect />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/signup" element={<Signup />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/install" element={<InstallPage />} />
+                <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
+                <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/camera" element={<CameraPage />} />
+                  <Route path="/result" element={<ResultPage />} />
+                  <Route path="/search" element={<FoodSearch />} />
+                  <Route path="/food-log" element={<FoodLog />} />
+                  <Route path="/progress" element={<ProgressPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/edit-profile" element={<EditProfile />} />
+                  <Route path="/paywall" element={<Paywall />} />
+                </Route>
+                <Route path="/admin/payments" element={<ProtectedRoute><AdminPayments /></ProtectedRoute>} />
+                <Route path="/admin/food-items" element={<ProtectedRoute><AdminFoodItems /></ProtectedRoute>} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </AppInit>
+          </AuthProvider>
+        </BrowserRouter>
+      </LanguageProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

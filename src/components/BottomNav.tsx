@@ -1,18 +1,20 @@
-import { Home, Search, Camera, ClipboardList, BarChart3, User } from "lucide-react";
+import { Home, Search, Camera, ClipboardList, BarChart3 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-
-const tabs = [
-  { path: "/dashboard", icon: Home, label: "হোম" },
-  { path: "/search", icon: Search, label: "খুঁজুন" },
-  { path: "/camera", icon: Camera, label: "স্ক্যান", isCenter: true },
-  { path: "/food-log", icon: ClipboardList, label: "তালিকা" },
-  { path: "/progress", icon: BarChart3, label: "অগ্রগতি" },
-];
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const BottomNav = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { t } = useLanguage();
+
+  const tabs = [
+    { path: "/dashboard", icon: Home, label: t("nav_home") },
+    { path: "/search", icon: Search, label: t("nav_search") },
+    { path: "/camera", icon: Camera, label: t("nav_scan"), isCenter: true },
+    { path: "/food-log", icon: ClipboardList, label: t("nav_log") },
+    { path: "/progress", icon: BarChart3, label: t("nav_progress") },
+  ];
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur-sm safe-area-bottom">
