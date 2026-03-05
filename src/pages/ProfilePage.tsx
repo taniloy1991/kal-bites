@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { User, Target, Activity, Ruler, Weight, Crown, LogOut, Pencil, Bell, Globe } from "lucide-react";
+import { User, Target, Activity, Ruler, Weight, Crown, LogOut, Pencil, Bell, Globe, Shield } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -9,6 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getProfile, type Profile } from "@/lib/api";
 import { getReminderSettings, saveReminderSettings, requestNotificationPermission, type ReminderSettings } from "@/lib/reminders";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 function calculateBMI(weightKg: number, heightCm: number) {
@@ -22,9 +23,14 @@ const ProfilePage = () => {
   const { t, lang, setLang } = useLanguage();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [reminders, setReminders] = useState<ReminderSettings>(getReminderSettings());
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    if (user) getProfile(user.id).then(setProfile);
+    if (!user) return;
+    getProfile(user.id).then(setProfile);
+    supabase.rpc("has_role", { _user_id: user.id, _role: "admin" }).then(({ data }) => {
+      if (data) setIsAdmin(true);
+    });
   }, [user]);
 
   const handleReminderToggle = async (enabled: boolean) => {
@@ -155,6 +161,16 @@ const ProfilePage = () => {
           )}
         </CardContent>
       </Card>
+
+      {isAdmin && (
+        <Card className="border-primary/30 bg-primary/5">
+          <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><Shield className="h-4 w-4 text-primary" /> Admin Panel</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            <Button variant="outline" size="sm" className="w-full" onClick={() => navigate("/admin/food-items")}>🍛 Food Items Management</Button>
+            <Button variant="outline" size="sm" className="w-full" onClick={() => navigate("/admin/payments")}>💰 Payment Verification</Button>
+          </CardContent>
+        </Card>
+      )}
 
       <Button variant="outline" className="w-full gap-2" onClick={() => navigate("/edit-profile")}>
         <Pencil className="h-4 w-4" /> {t("edit_profile")}
