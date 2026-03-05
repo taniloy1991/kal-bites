@@ -53,14 +53,14 @@ const ProfilePage = () => {
   const bmiRounded = Math.round(bmi * 10) / 10;
   const getBmiLabel = () => {
     if (bmi < 18.5) return t("bmi_underweight");
-    if (bmi < 25) return t("bmi_normal");
-    if (bmi < 30) return t("bmi_overweight");
+    if (bmi < 23) return t("bmi_normal");
+    if (bmi < 27.5) return t("bmi_overweight");
     return t("bmi_obese");
   };
   const getBmiColor = () => {
     if (bmi < 18.5) return "text-blue-500";
-    if (bmi < 25) return "text-green-500";
-    if (bmi < 30) return "text-amber-500";
+    if (bmi < 23) return "text-green-500";
+    if (bmi < 27.5) return "text-amber-500";
     return "text-red-500";
   };
 
