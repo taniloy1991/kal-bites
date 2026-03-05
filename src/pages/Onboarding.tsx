@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Target, ArrowRight, Sparkles } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { useAuth } from "@/contexts/AuthContext";
+import HeightInput from "@/components/HeightInput";
 import { updateProfile } from "@/lib/api";
 import { calculateDailyCalories, type HealthGoal, type ActivityLevel, type Gender } from "@/lib/onboarding-store";
 import { toast } from "sonner";
@@ -18,7 +19,7 @@ const Onboarding = () => {
   const [gender, setGender] = useState<Gender>("male");
   const [age, setAge] = useState("");
   const [weight, setWeight] = useState("");
-  const [height, setHeight] = useState("");
+  const [height, setHeight] = useState("170");
   const [activityLevel, setActivityLevel] = useState<ActivityLevel>("moderate");
   const [name, setName] = useState("");
 
@@ -136,10 +137,7 @@ const Onboarding = () => {
               <label className="text-sm font-medium text-muted-foreground">ওজন (কেজি)</label>
               <Input type="number" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="৭০" className="mt-1" />
             </div>
-            <div>
-              <label className="text-sm font-medium text-muted-foreground">উচ্চতা (সেমি)</label>
-              <Input type="number" value={height} onChange={(e) => setHeight(e.target.value)} placeholder="১৭০" className="mt-1" />
-            </div>
+            <HeightInput heightCm={Number(height) || 170} onChange={(cm) => setHeight(String(cm))} />
             <div>
               <label className="text-sm font-medium text-muted-foreground">কার্যকলাপ</label>
               <div className="mt-2 space-y-2">
