@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/contexts/AuthContext";
 import { getProfile, updateProfile, type Profile } from "@/lib/api";
+import HeightInput from "@/components/HeightInput";
 import { calculateDailyCalories, type HealthGoal, type ActivityLevel, type Gender } from "@/lib/onboarding-store";
 import { toast } from "sonner";
 
@@ -131,10 +132,7 @@ const EditProfile = () => {
               <label className="text-sm font-medium text-muted-foreground">ওজন (কেজি)</label>
               <Input type="number" value={form.weight_kg} onChange={(e) => setForm({ ...form, weight_kg: Number(e.target.value) })} className="mt-1" />
             </div>
-            <div>
-              <label className="text-sm font-medium text-muted-foreground">উচ্চতা (সেমি)</label>
-              <Input type="number" value={form.height_cm} onChange={(e) => setForm({ ...form, height_cm: Number(e.target.value) })} className="mt-1" />
-            </div>
+            <HeightInput heightCm={form.height_cm} onChange={(cm) => setForm({ ...form, height_cm: cm })} />
           </div>
         </CardContent>
       </Card>
