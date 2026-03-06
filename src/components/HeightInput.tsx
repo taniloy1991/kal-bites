@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -8,9 +8,9 @@ interface HeightInputProps {
 }
 
 function cmToFeetInches(cm: number) {
-  const totalInches = cm / 2.54;
+  const totalInches = Math.round(cm / 2.54);
   const feet = Math.floor(totalInches / 12);
-  const inches = Math.round(totalInches % 12);
+  const inches = totalInches % 12;
   return { feet, inches };
 }
 
@@ -20,11 +20,17 @@ function feetInchesToCm(feet: number, inches: number) {
 
 const HeightInput = ({ heightCm, onChange }: HeightInputProps) => {
   const [mode, setMode] = useState<"cm" | "ft">("ft");
-  const [feet, setFeet] = useState(0);
-  const [inches, setInches] = useState(0);
+  const [feet, setFeet] = useState(() => cmToFeetInches(heightCm).feet);
+  const [inches, setInches] = useState(() => cmToFeetInches(heightCm).inches);
   const [cmVal, setCmVal] = useState(heightCm);
+  const isInternalChange = useRef(false);
 
+  // Only sync from parent when change is external
   useEffect(() => {
+    if (isInternalChange.current) {
+      isInternalChange.current = false;
+      return;
+    }
     const { feet: f, inches: i } = cmToFeetInches(heightCm);
     setFeet(f);
     setInches(i);
@@ -32,17 +38,22 @@ const HeightInput = ({ heightCm, onChange }: HeightInputProps) => {
   }, [heightCm]);
 
   const handleFeetChange = (f: number) => {
-    setFeet(f);
-    onChange(feetInchesToCm(f, inches));
+    const validFeet = Math.max(0, Math.min(8, f));
+    setFeet(validFeet);
+    isInternalChange.current = true;
+    onChange(feetInchesToCm(validFeet, inches));
   };
 
   const handleInchesChange = (i: number) => {
-    setInches(i);
-    onChange(feetInchesToCm(feet, i));
+    const validInches = Math.max(0, Math.min(11, i));
+    setInches(validInches);
+    isInternalChange.current = true;
+    onChange(feetInchesToCm(feet, validInches));
   };
 
   const handleCmChange = (cm: number) => {
     setCmVal(cm);
+    isInternalChange.current = true;
     onChange(cm);
   };
 
@@ -62,7 +73,7 @@ const HeightInput = ({ heightCm, onChange }: HeightInputProps) => {
           <div className="relative">
             <Input
               type="number"
-              value={feet || ""}
+              value={feet}
               onChange={(e) => handleFeetChange(Number(e.target.value))}
               placeholder="5"
               min={1}
@@ -73,7 +84,7 @@ const HeightInput = ({ heightCm, onChange }: HeightInputProps) => {
           <div className="relative">
             <Input
               type="number"
-              value={inches || ""}
+              value={inches}
               onChange={(e) => handleInchesChange(Number(e.target.value))}
               placeholder="6"
               min={0}
