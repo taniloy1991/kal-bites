@@ -100,11 +100,6 @@ const AdminFoodItems = () => {
             name: form.name,
             category: form.category,
             calories: form.calories,
-            name_en: "",
-            serving: "",
-            protein: 0,
-            carbs: 0,
-            fat: 0,
           })
           .eq("id", editingId);
         if (error) throw error;

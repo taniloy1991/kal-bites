@@ -45,6 +45,8 @@ export const foodDatabase: FoodItem[] = [
   { id: "33", name: "মিক্সড সবজি", nameEn: "Mixed Vegetables", calories: 100, protein: 3, carbs: 15, fat: 4, serving: "১ কাপ", category: "ডাল ও সবজি" },
   { id: "34", name: "শাক ভাজি", nameEn: "Sauteed Greens", calories: 80, protein: 3, carbs: 8, fat: 4, serving: "১ কাপ", category: "ডাল ও সবজি" },
   { id: "35", name: "ছোলার ডাল", nameEn: "Chana Dal", calories: 140, protein: 10, carbs: 22, fat: 2, serving: "১ কাপ", category: "ডাল ও সবজি" },
+  { id: "36", name: "সবজি ভাজি", nameEn: "Fried Vegetables", calories: 120, protein: 3, carbs: 14, fat: 6, serving: "১ কাপ", category: "সকালের নাস্তা" },
+  { id: "37", name: "ডাল ভাজি", nameEn: "Fried Lentils", calories: 150, protein: 8, carbs: 18, fat: 5, serving: "১ কাপ", category: "সকালের নাস্তা" },
 
   // ভর্তা
   { id: "40", name: "ডিম ভর্তা", nameEn: "Egg Mash", calories: 160, protein: 10, carbs: 2, fat: 12, serving: "৩ টেবিল চামচ", category: "ভর্তা" },
@@ -78,6 +80,9 @@ export const foodDatabase: FoodItem[] = [
   { id: "74", name: "ডাবের পানি", nameEn: "Coconut Water", calories: 45, protein: 1, carbs: 9, fat: 0, serving: "১ গ্লাস", category: "পানীয়" },
   { id: "75", name: "লাল চা", nameEn: "Black Tea", calories: 5, protein: 0, carbs: 1, fat: 0, serving: "১ কাপ", category: "পানীয়" },
   { id: "76", name: "দুধ", nameEn: "Milk", calories: 120, protein: 6, carbs: 10, fat: 6, serving: "১ কাপ", category: "পানীয়" },
+  { id: "77", name: "দুধ চা চিনিসহ", nameEn: "Milk Tea with Sugar", calories: 80, protein: 2, carbs: 14, fat: 2, serving: "১ কাপ", category: "পানীয়" },
+  { id: "78", name: "ব্লাক কফি", nameEn: "Black Coffee", calories: 5, protein: 0, carbs: 1, fat: 0, serving: "১ কাপ", category: "পানীয়" },
+  { id: "79", name: "গ্রীন টি", nameEn: "Green Tea", calories: 2, protein: 0, carbs: 0, fat: 0, serving: "১ কাপ", category: "পানীয়" },
 
   // ডিম
   { id: "80", name: "সেদ্ধ ডিম", nameEn: "Boiled Egg", calories: 78, protein: 6, carbs: 1, fat: 5, serving: "১টি", category: "ডিম" },
@@ -94,6 +99,7 @@ export const foodDatabase: FoodItem[] = [
   { id: "94", name: "লিচু", nameEn: "Lychee", calories: 65, protein: 1, carbs: 16, fat: 0, serving: "৫টি", category: "ফল" },
   { id: "95", name: "আপেল", nameEn: "Apple", calories: 95, protein: 0, carbs: 25, fat: 0, serving: "১টি মাঝারি", category: "ফল" },
   { id: "96", name: "ফল মিক্স", nameEn: "Fruit Mix", calories: 120, protein: 1, carbs: 30, fat: 0, serving: "১ বাটি", category: "ফল" },
+  { id: "97", name: "খেজুর", nameEn: "Dates", calories: 70, protein: 1, carbs: 18, fat: 0, serving: "৩টি", category: "সকালের নাস্তা" },
 
   // হেলদি খাবার
   { id: "101", name: "পাউরুটি", nameEn: "Bread", calories: 70, protein: 2, carbs: 13, fat: 1, serving: "১ স্লাইস", category: "সকালের নাস্তা" },
