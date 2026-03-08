@@ -21,7 +21,7 @@ const Leaderboard = () => {
   const { user } = useAuth();
   const [friends, setFriends] = useState<FriendData[]>([]);
   const [myStats, setMyStats] = useState({ streak: 0, daysLogged: 0, weekCalories: 0 });
-  const [friendEmail, setFriendEmail] = useState("");
+  const [searchName, setSearchName] = useState("");
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
   const [pendingRequests, setPendingRequests] = useState<{ id: string; name: string; friendshipId: string }[]>([]);
@@ -30,7 +30,6 @@ const Leaderboard = () => {
     if (!user) return;
     setLoading(true);
 
-    // Get my stats (last 7 days)
     const weekAgo = new Date();
     weekAgo.setDate(weekAgo.getDate() - 6);
     const startDate = weekAgo.toISOString().split("T")[0];
@@ -45,35 +44,34 @@ const Leaderboard = () => {
     const myTotalCal = (myMeals || []).reduce((s, m) => s + m.calories, 0);
     setMyStats({ streak: myDays.size, daysLogged: myDays.size, weekCalories: myTotalCal });
 
-    // Get friendships
     const { data: friendships } = await supabase
-      .from("friendships" as any)
+      .from("friendships")
       .select("*")
       .or(`user_id.eq.${user.id},friend_id.eq.${user.id}`);
 
-    const accepted = (friendships || []).filter((f: any) => f.status === "accepted");
+    const accepted = (friendships || []).filter((f) => f.status === "accepted");
     const pending = (friendships || []).filter(
-      (f: any) => f.status === "pending" && f.friend_id === user.id
+      (f) => f.status === "pending" && f.friend_id === user.id
     );
 
-    // Get pending request names
-    const pendingIds = pending.map((p: any) => p.user_id);
+    const pendingIds = pending.map((p) => p.user_id);
     if (pendingIds.length > 0) {
       const { data: pendingProfiles } = await supabase
         .from("profiles")
         .select("user_id, name")
         .in("user_id", pendingIds);
       setPendingRequests(
-        pending.map((p: any) => ({
+        pending.map((p) => ({
           id: p.user_id,
           name: (pendingProfiles || []).find((pp) => pp.user_id === p.user_id)?.name || "অজানা",
           friendshipId: p.id,
         }))
       );
+    } else {
+      setPendingRequests([]);
     }
 
-    // Get friend profiles and stats
-    const friendIds = accepted.map((f: any) => (f.user_id === user.id ? f.friend_id : f.user_id));
+    const friendIds = accepted.map((f) => (f.user_id === user.id ? f.friend_id : f.user_id));
     if (friendIds.length === 0) {
       setFriends([]);
       setLoading(false);
@@ -85,7 +83,6 @@ const Leaderboard = () => {
       .select("user_id, name")
       .in("user_id", friendIds);
 
-    // Get friend meal stats
     const friendDataArr: FriendData[] = [];
     for (const fId of friendIds) {
       const { data: fMeals } = await supabase
@@ -94,11 +91,8 @@ const Leaderboard = () => {
         .eq("user_id", fId)
         .gte("log_date", startDate);
 
-      const fDays = new Set((fMeals || []).map((m: any) => m.log_date));
-      const fTotalCal = (fMeals || []).reduce((s: number, m: any) => s + m.calories, 0);
-      const friendship = accepted.find(
-        (f: any) => f.user_id === fId || f.friend_id === fId
-      );
+      const fDays = new Set((fMeals || []).map((m) => m.log_date));
+      const fTotalCal = (fMeals || []).reduce((s, m) => s + m.calories, 0);
 
       friendDataArr.push({
         id: fId,
@@ -119,35 +113,14 @@ const Leaderboard = () => {
     loadData();
   }, [user]);
 
-  const handleAddFriend = async () => {
-    if (!user || !friendEmail.trim()) return;
-    setAdding(true);
-    try {
-      // Find user by email - look up profile
-      const { data: targetUser } = await supabase
-        .from("profiles")
-        .select("user_id")
-        .neq("user_id", user.id)
-        .limit(10);
-
-      // We need to find by email through auth, but we can't access auth.users
-      // So we'll use the profiles table with a simple approach
-      // For now, let's search by name as emails aren't in profiles
-      toast.error("ইমেইল দিয়ে বন্ধু খোঁজার জন্য ইমেইল প্রোফাইলে থাকতে হবে। নাম দিয়ে চেষ্টা করুন।");
-    } catch {
-      toast.error("বন্ধু যোগ করতে সমস্যা");
-    }
-    setAdding(false);
-  };
-
   const handleAddByName = async () => {
-    if (!user || !friendEmail.trim()) return;
+    if (!user || !searchName.trim()) return;
     setAdding(true);
     try {
       const { data: profiles } = await supabase
         .from("profiles")
         .select("user_id, name")
-        .ilike("name", `%${friendEmail.trim()}%`)
+        .ilike("name", `%${searchName.trim()}%`)
         .neq("user_id", user.id)
         .limit(1);
 
@@ -159,9 +132,8 @@ const Leaderboard = () => {
 
       const targetId = profiles[0].user_id;
 
-      // Check if already friends
       const { data: existing } = await supabase
-        .from("friendships" as any)
+        .from("friendships")
         .select("id")
         .or(`and(user_id.eq.${user.id},friend_id.eq.${targetId}),and(user_id.eq.${targetId},friend_id.eq.${user.id})`);
 
@@ -172,11 +144,11 @@ const Leaderboard = () => {
       }
 
       await supabase
-        .from("friendships" as any)
-        .insert({ user_id: user.id, friend_id: targetId, status: "pending" } as any);
+        .from("friendships")
+        .insert({ user_id: user.id, friend_id: targetId, status: "pending" });
 
       toast.success(`${profiles[0].name}-কে বন্ধুত্বের অনুরোধ পাঠানো হয়েছে!`);
-      setFriendEmail("");
+      setSearchName("");
     } catch {
       toast.error("বন্ধু যোগ করতে সমস্যা");
     }
@@ -185,20 +157,19 @@ const Leaderboard = () => {
 
   const handleAccept = async (friendshipId: string) => {
     await supabase
-      .from("friendships" as any)
-      .update({ status: "accepted" } as any)
+      .from("friendships")
+      .update({ status: "accepted" })
       .eq("id", friendshipId);
     toast.success("বন্ধুত্বের অনুরোধ গ্রহণ করা হয়েছে!");
     loadData();
   };
 
   const handleReject = async (friendshipId: string) => {
-    await supabase.from("friendships" as any).delete().eq("id", friendshipId);
+    await supabase.from("friendships").delete().eq("id", friendshipId);
     toast.success("অনুরোধ বাতিল করা হয়েছে");
     loadData();
   };
 
-  // Sort by daysLogged (consistency) descending
   const leaderboard = [
     { name: "তুমি 🌟", daysLogged: myStats.daysLogged, weekCalories: myStats.weekCalories, isMe: true },
     ...friends.map((f) => ({ name: f.friendName, daysLogged: f.daysLogged, weekCalories: f.weekCalories, isMe: false })),
@@ -223,7 +194,6 @@ const Leaderboard = () => {
         <p className="text-sm text-muted-foreground">বন্ধুদের সাথে প্রতিযোগিতা — কে বেশি consistent!</p>
       </div>
 
-      {/* Add Friend */}
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-base">
@@ -233,19 +203,18 @@ const Leaderboard = () => {
         <CardContent>
           <div className="flex gap-2">
             <Input
-              value={friendEmail}
-              onChange={(e) => setFriendEmail(e.target.value)}
+              value={searchName}
+              onChange={(e) => setSearchName(e.target.value)}
               placeholder="বন্ধুর নাম লিখো..."
               className="flex-1"
             />
-            <Button onClick={handleAddByName} disabled={adding || !friendEmail.trim()}>
+            <Button onClick={handleAddByName} disabled={adding || !searchName.trim()}>
               <UserPlus className="h-4 w-4" />
             </Button>
           </div>
         </CardContent>
       </Card>
 
-      {/* Pending Requests */}
       {pendingRequests.length > 0 && (
         <Card>
           <CardHeader className="pb-2">
@@ -269,7 +238,6 @@ const Leaderboard = () => {
         </Card>
       )}
 
-      {/* Leaderboard */}
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base">সাপ্তাহিক র‌্যাংকিং</CardTitle>

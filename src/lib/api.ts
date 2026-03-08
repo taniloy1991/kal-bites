@@ -177,7 +177,7 @@ export async function getTodayWaterLog(userId: string) {
     .select("*")
     .eq("user_id", userId)
     .eq("log_date", today)
-    .single();
+    .maybeSingle();
   return data;
 }
 

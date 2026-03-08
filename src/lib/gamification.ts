@@ -43,20 +43,20 @@ export interface UserStreak {
 
 export async function getUserStreak(userId: string): Promise<UserStreak> {
   const { data } = await supabase
-    .from("user_streaks" as any)
+    .from("user_streaks")
     .select("*")
     .eq("user_id", userId)
-    .single();
-  if (data) return data as any;
+    .maybeSingle();
+  if (data) return data;
   return { current_streak: 0, longest_streak: 0, xp: 0, last_log_date: null };
 }
 
 export async function getUserBadges(userId: string): Promise<string[]> {
   const { data } = await supabase
-    .from("user_badges" as any)
+    .from("user_badges")
     .select("badge_id")
     .eq("user_id", userId);
-  return (data || []).map((d: any) => d.badge_id);
+  return (data || []).map((d) => d.badge_id);
 }
 
 export async function getTotalMealLogCount(userId: string): Promise<number> {
@@ -101,9 +101,9 @@ export async function updateStreakOnLog(userId: string): Promise<{ newBadges: Ba
   const streakData = { current_streak: newStreak, longest_streak: longestStreak, xp, last_log_date: today, updated_at: new Date().toISOString() };
 
   if (existing.last_log_date === null) {
-    await supabase.from("user_streaks" as any).insert({ user_id: userId, ...streakData });
+    await supabase.from("user_streaks").insert({ user_id: userId, ...streakData });
   } else {
-    await supabase.from("user_streaks" as any).update(streakData).eq("user_id", userId);
+    await supabase.from("user_streaks").update(streakData).eq("user_id", userId);
   }
 
   // Check for new badges
@@ -114,7 +114,7 @@ export async function updateStreakOnLog(userId: string): Promise<{ newBadges: Ba
 
   for (const badge of BADGES) {
     if (!earnedBadgeIds.includes(badge.id) && badge.condition(stats)) {
-      await supabase.from("user_badges" as any).insert({ user_id: userId, badge_id: badge.id });
+      await supabase.from("user_badges").insert({ user_id: userId, badge_id: badge.id });
       xp += badge.xpReward;
       newBadges.push(badge);
     }
@@ -122,7 +122,7 @@ export async function updateStreakOnLog(userId: string): Promise<{ newBadges: Ba
 
   // Update XP if badges earned
   if (newBadges.length > 0) {
-    await supabase.from("user_streaks" as any).update({ xp }).eq("user_id", userId);
+    await supabase.from("user_streaks").update({ xp }).eq("user_id", userId);
   }
 
   return { newBadges, streak: { ...streakData, xp } };
