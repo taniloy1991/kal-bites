@@ -159,7 +159,7 @@ const CameraPage = () => {
             </Button>
           </>
         )}
-      </div>
+      </div>}
     </div>
   );
 };
