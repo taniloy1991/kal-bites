@@ -19,6 +19,8 @@ function calculateBMI(weightKg: number, heightCm: number) {
 const ProgressPage = () => {
   const { user } = useAuth();
   const { t } = useLanguage();
+  const { isPremium } = usePremium();
+  const navigate = useNavigate();
   const [weekly, setWeekly] = useState<{ date: string; calories: number }[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [tips, setTips] = useState<{ emoji: string; tip: string }[]>([]);
