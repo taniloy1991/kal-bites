@@ -12,7 +12,7 @@ const BottomNav = () => {
     { path: "/dashboard", icon: Home, label: t("nav_home") },
     { path: "/search", icon: Search, label: t("nav_search") },
     { path: "/camera", icon: Camera, label: t("nav_scan"), isCenter: true },
-    { path: "/food-log", icon: ClipboardList, label: t("nav_log") },
+    { path: "/ai-chat", icon: Bot, label: "AI চ্যাট" },
     { path: "/progress", icon: BarChart3, label: t("nav_progress") },
   ];
 
