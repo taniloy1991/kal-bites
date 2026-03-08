@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, Sparkles, Loader2 } from "lucide-react";
+import { Download, Sparkles, Loader2, Crown } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, CartesianGrid } from "recharts";
@@ -8,6 +8,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { getWeeklyMealData, getProfile, getMonthlyMealData, type Profile } from "@/lib/api";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { usePremium } from "@/hooks/usePremium";
+import { useNavigate } from "react-router-dom";
 
 function calculateBMI(weightKg: number, heightCm: number) {
   const heightM = heightCm / 100;
