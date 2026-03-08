@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { getProfile, type Profile } from "@/lib/api";
 import { getReminderSettings, saveReminderSettings, requestNotificationPermission, type ReminderSettings } from "@/lib/reminders";
 import { supabase } from "@/integrations/supabase/client";
