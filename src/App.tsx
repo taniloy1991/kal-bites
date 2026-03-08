@@ -51,6 +51,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <LanguageProvider>
+        <ThemeProvider>
         <Toaster />
         <Sonner />
         <BrowserRouter>
