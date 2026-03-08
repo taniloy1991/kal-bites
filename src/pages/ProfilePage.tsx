@@ -22,6 +22,7 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { t, lang, setLang } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [reminders, setReminders] = useState<ReminderSettings>(getReminderSettings());
   const [isAdmin, setIsAdmin] = useState(false);
