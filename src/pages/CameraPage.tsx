@@ -26,6 +26,7 @@ const CameraPage = () => {
   const [preview, setPreview] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
+  const { canScan, scansRemaining, isPremium, FREE_DAILY_SCANS } = usePremium();
 
   const handleFile = (f: File) => {
     setFile(f);
