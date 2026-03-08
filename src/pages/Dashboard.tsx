@@ -129,6 +129,9 @@ const Dashboard = () => {
         </CardContent>
       </Card>
 
+      {/* Streak & XP */}
+      <StreakWidget />
+
       {/* Macros */}
       <div className="grid grid-cols-3 gap-3">
         {[

@@ -42,6 +42,19 @@ export async function addMealLog(entry: TablesInsert<"meal_logs">) {
     .select()
     .single();
   if (error) throw error;
+  
+  // Update streak & check badges
+  try {
+    const { updateStreakOnLog } = await import("@/lib/gamification");
+    const result = await updateStreakOnLog(entry.user_id);
+    if (result.newBadges.length > 0) {
+      const { toast } = await import("sonner");
+      for (const badge of result.newBadges) {
+        toast.success(`${badge.icon} নতুন ব্যাজ: ${badge.name}!`, { description: `+${badge.xpReward} XP` });
+      }
+    }
+  } catch {}
+  
   return data;
 }
 
