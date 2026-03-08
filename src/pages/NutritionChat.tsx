@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { getProfile, type Profile } from "@/lib/api";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
