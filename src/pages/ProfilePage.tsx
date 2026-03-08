@@ -155,6 +155,7 @@ const ProfilePage = () => {
           <Button variant="outline" size="sm" className="gap-2 justify-start" onClick={() => navigate("/meal-planner")}><Utensils className="h-4 w-4 text-primary" /> মিল প্ল্যান</Button>
           <Button variant="outline" size="sm" className="gap-2 justify-start" onClick={() => navigate("/fasting")}><Timer className="h-4 w-4 text-primary" /> ফাস্টিং</Button>
           <Button variant="outline" size="sm" className="gap-2 justify-start" onClick={() => navigate("/gallery")}><ImageIcon className="h-4 w-4 text-primary" /> গ্যালারি</Button>
+          <Button variant="outline" size="sm" className="gap-2 justify-start" onClick={() => navigate("/achievements")}><Trophy className="h-4 w-4 text-amber-500" /> অর্জন</Button>
         </CardContent>
       </Card>
 

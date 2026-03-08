@@ -22,6 +22,7 @@ import FoodGallery from "@/pages/FoodGallery";
 import Leaderboard from "@/pages/Leaderboard";
 import MealPlanner from "@/pages/MealPlanner";
 import FastingTracker from "@/pages/FastingTracker";
+import Achievements from "@/pages/Achievements";
 import FoodLog from "@/pages/FoodLog";
 import ProgressPage from "@/pages/ProgressPage";
 import ProfilePage from "@/pages/ProfilePage";
@@ -75,6 +76,7 @@ const App = () => (
                   <Route path="/leaderboard" element={<Leaderboard />} />
                   <Route path="/meal-planner" element={<MealPlanner />} />
                   <Route path="/fasting" element={<FastingTracker />} />
+                  <Route path="/achievements" element={<Achievements />} />
                   <Route path="/food-log" element={<FoodLog />} />
                   <Route path="/progress" element={<ProgressPage />} />
                   <Route path="/profile" element={<ProfilePage />} />

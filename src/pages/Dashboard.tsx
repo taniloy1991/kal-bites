@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Camera, Plus, Droplets, RotateCcw, Minus, ImageIcon } from "lucide-react";
 import WeeklyChallenges from "@/components/WeeklyChallenges";
+import StreakWidget from "@/components/StreakWidget";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -127,6 +128,9 @@ const Dashboard = () => {
           <p className="mt-2 text-sm font-medium text-primary">{percent}% সম্পন্ন</p>
         </CardContent>
       </Card>
+
+      {/* Streak & XP */}
+      <StreakWidget />
 
       {/* Macros */}
       <div className="grid grid-cols-3 gap-3">
