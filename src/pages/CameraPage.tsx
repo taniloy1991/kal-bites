@@ -138,13 +138,13 @@ const CameraPage = () => {
         ) : null
       )}
 
-      <div className="flex w-full gap-3">
+      {canScan && <div className="flex w-full gap-3">
         {!preview ? (
           <>
-            <Button variant="outline" className="flex-1 gap-2" onClick={handleCapture}>
+            <Button variant="outline" className="flex-1 gap-2" onClick={handleCapture} disabled={!canScan}>
               <Camera className="h-4 w-4" /> ক্যামেরা
             </Button>
-            <Button variant="outline" className="flex-1 gap-2" onClick={() => fileInputRef.current?.click()}>
+            <Button variant="outline" className="flex-1 gap-2" onClick={() => fileInputRef.current?.click()} disabled={!canScan}>
               <Upload className="h-4 w-4" /> আপলোড
             </Button>
           </>
