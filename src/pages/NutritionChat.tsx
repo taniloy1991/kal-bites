@@ -274,6 +274,7 @@ const NutritionChat = () => {
         </form>
       </div>
     </div>
+    </PremiumGate>
   );
 };
 
