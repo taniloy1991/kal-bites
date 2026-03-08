@@ -105,6 +105,7 @@ const MealPlanner = () => {
   };
 
   return (
+    <PremiumGate feature="মিল প্ল্যানার">
     <div className="px-4 pt-6 pb-4 space-y-4">
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
