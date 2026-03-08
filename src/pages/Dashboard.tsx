@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Camera, Plus, Droplets, RotateCcw, Minus } from "lucide-react";
+import WeeklyChallenges from "@/components/WeeklyChallenges";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -169,6 +170,9 @@ const Dashboard = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Weekly Challenges */}
+      <WeeklyChallenges />
 
       {/* Today's Meals */}
       <Card>
