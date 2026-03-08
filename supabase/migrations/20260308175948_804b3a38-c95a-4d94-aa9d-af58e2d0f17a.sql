@@ -1,0 +1,1 @@
+UPDATE meal_logs SET photo_url = NULL WHERE photo_url LIKE 'blob:%';
