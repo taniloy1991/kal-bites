@@ -46,9 +46,27 @@ const ResultPage = () => {
     fat: Math.round(result.fat * servings),
   };
 
+  const [saving, setSaving] = useState(false);
+
+  const uploadPhoto = async (): Promise<string | null> => {
+    const photoFile = location.state?.photoFile as File | undefined;
+    if (!photoFile || !user) return null;
+    const ext = photoFile.name.split(".").pop() || "jpg";
+    const path = `${user.id}/${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from("food-photos").upload(path, photoFile, { upsert: false });
+    if (error) {
+      console.error("Photo upload error:", error);
+      return null;
+    }
+    const { data: urlData } = supabase.storage.from("food-photos").getPublicUrl(path);
+    return urlData.publicUrl;
+  };
+
   const handleAdd = async () => {
     if (!user) return;
+    setSaving(true);
     try {
+      const photoUrl = await uploadPhoto();
       await addMealLog({
         user_id: user.id,
         name: result.name,
@@ -58,13 +76,14 @@ const ResultPage = () => {
         fat: scaled.fat,
         meal_type: mealType,
         log_date: new Date().toISOString().split("T")[0],
-        photo_url: location.state?.photoUrl || null,
+        photo_url: photoUrl,
       });
       toast.success("খাবার যোগ করা হয়েছে!");
       navigate("/dashboard");
     } catch {
       toast.error("যোগ করতে সমস্যা হয়েছে");
     }
+    setSaving(false);
   };
 
   return (
