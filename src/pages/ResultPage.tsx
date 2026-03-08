@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Check, Minus, Plus } from "lucide-react";
+import { Check, Minus, Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { addMealLog } from "@/lib/api";
+import { supabase } from "@/integrations/supabase/client";
 import { type MealType, mealTypeLabels } from "@/lib/meal-store";
 import { toast } from "sonner";
 
