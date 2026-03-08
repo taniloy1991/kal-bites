@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Timer, Play, Square, History, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import type { Tables } from "@/integrations/supabase/types";
+
+type FastingLog = Tables<"fasting_logs">;
 
 const FASTING_PLANS = [
   { id: "16:8", label: "16:8", fastHours: 16, eatHours: 8, desc: "১৬ ঘণ্টা ফাস্টিং, ৮ ঘণ্টা খাওয়া" },
@@ -26,14 +29,13 @@ const FastingTracker = () => {
   const [selectedPlan, setSelectedPlan] = useState("16:8");
   const [activeFast, setActiveFast] = useState<ActiveFast | null>(null);
   const [elapsed, setElapsed] = useState(0);
-  const [history, setHistory] = useState<any[]>([]);
+  const [history, setHistory] = useState<FastingLog[]>([]);
   const [loading, setLoading] = useState(true);
 
   const loadData = useCallback(async () => {
     if (!user) return;
-    // Check for active fast
     const { data: active } = await supabase
-      .from("fasting_logs" as any)
+      .from("fasting_logs")
       .select("*")
       .eq("user_id", user.id)
       .is("ended_at", null)
@@ -41,14 +43,13 @@ const FastingTracker = () => {
       .limit(1);
 
     if (active && active.length > 0) {
-      setActiveFast(active[0] as any);
+      setActiveFast(active[0]);
     } else {
       setActiveFast(null);
     }
 
-    // Get history
     const { data: hist } = await supabase
-      .from("fasting_logs" as any)
+      .from("fasting_logs")
       .select("*")
       .eq("user_id", user.id)
       .not("ended_at", "is", null)
@@ -62,7 +63,6 @@ const FastingTracker = () => {
     loadData();
   }, [loadData]);
 
-  // Timer tick
   useEffect(() => {
     if (!activeFast) return;
     const update = () => {
@@ -78,13 +78,13 @@ const FastingTracker = () => {
     if (!user) return;
     const plan = FASTING_PLANS.find((p) => p.id === selectedPlan)!;
     const { error } = await supabase
-      .from("fasting_logs" as any)
+      .from("fasting_logs")
       .insert({
         user_id: user.id,
         plan: selectedPlan,
         target_hours: plan.fastHours,
         started_at: new Date().toISOString(),
-      } as any);
+      });
     if (error) {
       toast.error("ফাস্টিং শুরু করতে সমস্যা");
       return;
@@ -99,11 +99,11 @@ const FastingTracker = () => {
     const completed = elapsed >= targetSec;
 
     await supabase
-      .from("fasting_logs" as any)
+      .from("fasting_logs")
       .update({
         ended_at: new Date().toISOString(),
         completed,
-      } as any)
+      })
       .eq("id", activeFast.id);
 
     toast.success(completed ? "অভিনন্দন! ফাস্টিং সফল! 🎉" : "ফাস্টিং শেষ হয়েছে");
@@ -147,17 +147,15 @@ const FastingTracker = () => {
       </div>
 
       {activeFast ? (
-        /* Active Fast */
         <Card>
           <CardContent className="py-6">
             <div className="flex flex-col items-center">
-              {/* Circular progress */}
               <div className="relative flex h-48 w-48 items-center justify-center">
                 <svg className="absolute inset-0" viewBox="0 0 100 100">
                   <circle cx="50" cy="50" r="42" fill="none" stroke="hsl(var(--muted))" strokeWidth="6" />
                   <circle
                     cx="50" cy="50" r="42" fill="none"
-                    stroke={progress >= 100 ? "hsl(var(--success, 152 60% 38%))" : "hsl(var(--primary))"}
+                    stroke={progress >= 100 ? "hsl(142 60% 38%)" : "hsl(var(--primary))"}
                     strokeWidth="6" strokeLinecap="round"
                     strokeDasharray={`${progress * 2.64} 264`}
                     transform="rotate(-90 50 50)"
@@ -190,7 +188,6 @@ const FastingTracker = () => {
           </CardContent>
         </Card>
       ) : (
-        /* Start New Fast */
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-base">নতুন ফাস্টিং শুরু করো</CardTitle>
@@ -236,7 +233,6 @@ const FastingTracker = () => {
         </Card>
       )}
 
-      {/* History */}
       {history.length > 0 && (
         <Card>
           <CardHeader className="pb-2">
@@ -245,7 +241,7 @@ const FastingTracker = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            {history.map((log: any) => (
+            {history.map((log) => (
               <div key={log.id} className="flex items-center justify-between rounded-lg border border-border p-3">
                 <div className="flex items-center gap-2">
                   {log.completed ? (
@@ -261,7 +257,7 @@ const FastingTracker = () => {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-medium">{formatDuration(log.started_at, log.ended_at)}</p>
+                  <p className="text-sm font-medium">{log.ended_at ? formatDuration(log.started_at, log.ended_at) : "-"}</p>
                   <p className="text-[10px] text-muted-foreground">/ {log.target_hours}ঘ</p>
                 </div>
               </div>
