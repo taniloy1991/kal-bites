@@ -53,10 +53,10 @@ export async function getUserStreak(userId: string): Promise<UserStreak> {
 
 export async function getUserBadges(userId: string): Promise<string[]> {
   const { data } = await supabase
-    .from("user_badges" as any)
+    .from("user_badges")
     .select("badge_id")
     .eq("user_id", userId);
-  return (data || []).map((d: any) => d.badge_id);
+  return (data || []).map((d) => d.badge_id);
 }
 
 export async function getTotalMealLogCount(userId: string): Promise<number> {
