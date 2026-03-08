@@ -88,6 +88,7 @@ const App = () => (
             </AppInit>
           </AuthProvider>
         </BrowserRouter>
+        </ThemeProvider>
       </LanguageProvider>
     </TooltipProvider>
   </QueryClientProvider>
