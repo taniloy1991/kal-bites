@@ -72,6 +72,9 @@ const App = () => (
                   <Route path="/search" element={<FoodSearch />} />
                   <Route path="/ai-chat" element={<NutritionChat />} />
                   <Route path="/gallery" element={<FoodGallery />} />
+                  <Route path="/leaderboard" element={<Leaderboard />} />
+                  <Route path="/meal-planner" element={<MealPlanner />} />
+                  <Route path="/fasting" element={<FastingTracker />} />
                   <Route path="/food-log" element={<FoodLog />} />
                   <Route path="/progress" element={<ProgressPage />} />
                   <Route path="/profile" element={<ProfilePage />} />
