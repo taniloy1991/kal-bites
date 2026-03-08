@@ -164,6 +164,7 @@ const NutritionChat = () => {
   };
 
   return (
+    <PremiumGate feature="AI নিউট্রিশন চ্যাট">
     <div className="flex flex-col h-[calc(100vh-8rem)]">
       {/* Header */}
       <div className="px-4 pt-4 pb-2">
