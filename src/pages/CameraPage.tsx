@@ -62,6 +62,7 @@ const CameraPage = () => {
       navigate("/result", {
         state: {
           photoUrl: preview,
+          photoFile: file,
           analysis: data,
         },
       });

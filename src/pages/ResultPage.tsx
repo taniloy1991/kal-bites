@@ -158,8 +158,9 @@ const ResultPage = () => {
         </CardContent>
       </Card>
 
-      <Button className="w-full gap-2" size="lg" onClick={handleAdd}>
-        <Check className="h-4 w-4" /> খাবার যোগ করুন
+      <Button className="w-full gap-2" size="lg" onClick={handleAdd} disabled={saving}>
+        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+        {saving ? "সেভ হচ্ছে..." : "খাবার যোগ করুন"}
       </Button>
     </div>
   );
