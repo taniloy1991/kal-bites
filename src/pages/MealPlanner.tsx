@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { useEffect } from "react";
+import PremiumGate from "@/components/PremiumGate";
 
 const BUDGET_OPTIONS = [
   { value: "low", label: "কম বাজেট (৫০-১০০ টাকা/দিন)" },
