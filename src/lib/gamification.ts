@@ -114,7 +114,7 @@ export async function updateStreakOnLog(userId: string): Promise<{ newBadges: Ba
 
   for (const badge of BADGES) {
     if (!earnedBadgeIds.includes(badge.id) && badge.condition(stats)) {
-      await supabase.from("user_badges" as any).insert({ user_id: userId, badge_id: badge.id });
+      await supabase.from("user_badges").insert({ user_id: userId, badge_id: badge.id });
       xp += badge.xpReward;
       newBadges.push(badge);
     }
