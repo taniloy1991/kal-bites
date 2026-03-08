@@ -83,6 +83,31 @@ const CameraPage = () => {
         খাবারের ছবি তুলুন বা আপলোড করুন, AI ক্যালোরি বিশ্লেষণ করবে
       </p>
 
+      {/* Scan limit indicator */}
+      {!isPremium && (
+        <div className="flex items-center gap-2 rounded-lg bg-muted px-4 py-2 text-sm">
+          <Camera className="h-4 w-4 text-muted-foreground" />
+          <span>আজকের স্ক্যান: <strong>{FREE_DAILY_SCANS - scansRemaining}/{FREE_DAILY_SCANS}</strong></span>
+          {!canScan && (
+            <span className="text-destructive font-medium ml-1">লিমিট শেষ</span>
+          )}
+        </div>
+      )}
+
+      {/* Scan limit reached overlay */}
+      {!canScan && (
+        <Card className="w-full border-primary/30 bg-primary/5">
+          <CardContent className="flex flex-col items-center gap-3 py-6">
+            <Lock className="h-8 w-8 text-primary" />
+            <p className="text-sm text-center font-medium">আজকের ফ্রি স্ক্যান শেষ!</p>
+            <p className="text-xs text-muted-foreground text-center">আনলিমিটেড স্ক্যানের জন্য প্রিমিয়াম আপগ্রেড করুন</p>
+            <Button className="gap-2" onClick={() => navigate("/paywall")}>
+              <Crown className="h-4 w-4" /> প্রিমিয়াম আপগ্রেড
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       <input
         ref={fileInputRef}
         type="file"
