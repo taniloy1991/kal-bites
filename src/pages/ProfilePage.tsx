@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { User, Target, Activity, Ruler, Weight, Crown, LogOut, Pencil, Bell, Globe, Shield } from "lucide-react";
+import { User, Target, Activity, Ruler, Weight, Crown, LogOut, Pencil, Bell, Globe, Shield, Moon, Sun, Trophy, Utensils, Timer, ImageIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
