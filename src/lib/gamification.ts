@@ -43,11 +43,11 @@ export interface UserStreak {
 
 export async function getUserStreak(userId: string): Promise<UserStreak> {
   const { data } = await supabase
-    .from("user_streaks" as any)
+    .from("user_streaks")
     .select("*")
     .eq("user_id", userId)
-    .single();
-  if (data) return data as any;
+    .maybeSingle();
+  if (data) return data;
   return { current_streak: 0, longest_streak: 0, xp: 0, last_log_date: null };
 }
 
