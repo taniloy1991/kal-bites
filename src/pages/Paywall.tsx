@@ -54,12 +54,7 @@ const Paywall = () => {
       });
       if (error) throw error;
 
-      // Update profile to pending
-      await supabase
-        .from("profiles")
-        .update({ subscription_status: "pending" })
-        .eq("user_id", user.id);
-
+      // Note: subscription_status will be updated by admin after verification
       setStep("confirm");
       setPaymentStatus("pending");
     } catch {
