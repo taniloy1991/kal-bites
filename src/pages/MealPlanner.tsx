@@ -161,6 +161,7 @@ const MealPlanner = () => {
         </Card>
       )}
     </div>
+    </PremiumGate>
   );
 };
 
