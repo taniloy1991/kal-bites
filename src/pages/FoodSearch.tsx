@@ -16,8 +16,8 @@ const FoodSearch = () => {
   const [mealType, setMealType] = useState<MealType>("lunch");
 
   const { data: results = [] } = useQuery({
-    queryKey: ["food-search", query],
-    queryFn: () => searchFoodItems(query),
+    queryKey: ["food-search", query, mealType],
+    queryFn: () => searchFoodItems(query, mealType),
   });
 
   const handleAdd = async (food: FoodItem) => {

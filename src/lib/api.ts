@@ -114,7 +114,23 @@ export async function getMonthlyMealData(userId: string) {
 
 // ---- Food Items ----
 
-export async function searchFoodItems(query: string): Promise<FoodItem[]> {
+const mealTypeCategoryMap: Record<string, string[]> = {
+  breakfast: ["সকালের নাস্তা", "ডিম", "পানীয়", "ফল"],
+  lunch: ["ভাত ও রুটি", "মাছ", "মাংস", "ডাল ও সবজি", "ভর্তা"],
+  dinner: ["রাতের খাবার", "ভাত ও রুটি", "মাছ", "মাংস", "ডাল ও সবজি"],
+  snack: ["স্নেক্স", "নাস্তা", "মিষ্টি", "পানীয়"],
+};
+
+export async function searchFoodItems(query: string, mealType?: string): Promise<FoodItem[]> {
+  if (!query && mealType && mealTypeCategoryMap[mealType]) {
+    const categories = mealTypeCategoryMap[mealType];
+    const { data } = await supabase
+      .from("food_items")
+      .select("*")
+      .in("category", categories)
+      .limit(50);
+    return data || [];
+  }
   if (!query) {
     const { data } = await supabase.from("food_items").select("*").limit(20);
     return data || [];
