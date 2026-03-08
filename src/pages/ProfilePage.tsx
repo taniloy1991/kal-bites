@@ -132,14 +132,29 @@ const ProfilePage = () => {
         </CardContent>
       </Card>
 
-      {/* Language Toggle */}
+      {/* Theme & Language */}
       <Card>
-        <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><Globe className="h-4 w-4" /> {t("language")}</CardTitle></CardHeader>
-        <CardContent>
+        <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base">{theme === "dark" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />} থিম ও ভাষা</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-sm">ডার্ক মোড</span>
+            <Switch checked={theme === "dark"} onCheckedChange={toggleTheme} />
+          </div>
           <div className="flex gap-2">
             <Button variant={lang === "bn" ? "default" : "outline"} size="sm" className="flex-1" onClick={() => setLang("bn")}>বাংলা</Button>
             <Button variant={lang === "en" ? "default" : "outline"} size="sm" className="flex-1" onClick={() => setLang("en")}>English</Button>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Quick Links to New Features */}
+      <Card>
+        <CardHeader className="pb-2"><CardTitle className="text-base">আরও ফিচার</CardTitle></CardHeader>
+        <CardContent className="grid grid-cols-2 gap-2">
+          <Button variant="outline" size="sm" className="gap-2 justify-start" onClick={() => navigate("/leaderboard")}><Trophy className="h-4 w-4 text-amber-500" /> লিডারবোর্ড</Button>
+          <Button variant="outline" size="sm" className="gap-2 justify-start" onClick={() => navigate("/meal-planner")}><Utensils className="h-4 w-4 text-primary" /> মিল প্ল্যান</Button>
+          <Button variant="outline" size="sm" className="gap-2 justify-start" onClick={() => navigate("/fasting")}><Timer className="h-4 w-4 text-primary" /> ফাস্টিং</Button>
+          <Button variant="outline" size="sm" className="gap-2 justify-start" onClick={() => navigate("/gallery")}><ImageIcon className="h-4 w-4 text-primary" /> গ্যালারি</Button>
         </CardContent>
       </Card>
 
