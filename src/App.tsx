@@ -16,6 +16,7 @@ import Dashboard from "@/pages/Dashboard";
 import CameraPage from "@/pages/CameraPage";
 import ResultPage from "@/pages/ResultPage";
 import FoodSearch from "@/pages/FoodSearch";
+import NutritionChat from "@/pages/NutritionChat";
 import FoodLog from "@/pages/FoodLog";
 import ProgressPage from "@/pages/ProgressPage";
 import ProfilePage from "@/pages/ProfilePage";
