@@ -100,6 +100,18 @@ export const foodDatabase: FoodItem[] = [
   { id: "95", name: "আপেল", nameEn: "Apple", calories: 95, protein: 0, carbs: 25, fat: 0, serving: "১টি মাঝারি", category: "ফল" },
   { id: "96", name: "ফল মিক্স", nameEn: "Fruit Mix", calories: 120, protein: 1, carbs: 30, fat: 0, serving: "১ বাটি", category: "ফল" },
   { id: "97", name: "খেজুর", nameEn: "Dates", calories: 70, protein: 1, carbs: 18, fat: 0, serving: "৩টি", category: "সকালের নাস্তা" },
+  { id: "120", name: "সেদ্ধ ডিম", nameEn: "Boiled Egg", calories: 78, protein: 6, carbs: 1, fat: 5, serving: "১টি", category: "সকালের নাস্তা" },
+  { id: "121", name: "ডিম ভাজি", nameEn: "Fried Egg", calories: 120, protein: 6, carbs: 1, fat: 9, serving: "১টি", category: "সকালের নাস্তা" },
+
+  // স্নেক্স
+  { id: "130", name: "দুধ চা + চিনি", nameEn: "Milk Tea with Sugar", calories: 80, protein: 2, carbs: 14, fat: 2, serving: "১ কাপ", category: "স্নেক্স" },
+  { id: "131", name: "চটপটি", nameEn: "Chotpoti", calories: 350, protein: 8, carbs: 42, fat: 14, serving: "১ প্লেট", category: "স্নেক্স" },
+  { id: "132", name: "বার্গার", nameEn: "Burger", calories: 350, protein: 15, carbs: 35, fat: 18, serving: "১টি", category: "স্নেক্স" },
+  { id: "133", name: "চিকেন শর্মা", nameEn: "Chicken Shawarma", calories: 400, protein: 20, carbs: 35, fat: 20, serving: "১টি", category: "স্নেক্স" },
+  { id: "134", name: "লাল চা", nameEn: "Black Tea", calories: 5, protein: 0, carbs: 1, fat: 0, serving: "১ কাপ", category: "স্নেক্স" },
+  { id: "135", name: "গ্রীন টি", nameEn: "Green Tea", calories: 2, protein: 0, carbs: 0, fat: 0, serving: "১ কাপ", category: "স্নেক্স" },
+  { id: "136", name: "ব্লাক কফি", nameEn: "Black Coffee", calories: 5, protein: 0, carbs: 1, fat: 0, serving: "১ কাপ", category: "স্নেক্স" },
+  { id: "137", name: "দুধ কফি", nameEn: "Milk Coffee", calories: 90, protein: 3, carbs: 10, fat: 4, serving: "১ কাপ", category: "স্নেক্স" },
 
   // হেলদি খাবার
   { id: "101", name: "পাউরুটি", nameEn: "Bread", calories: 70, protein: 2, carbs: 13, fat: 1, serving: "১ স্লাইস", category: "সকালের নাস্তা" },
