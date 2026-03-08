@@ -8,6 +8,7 @@ import { getProfile, type Profile } from "@/lib/api";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import PremiumGate from "@/components/PremiumGate";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -163,6 +164,7 @@ const NutritionChat = () => {
   };
 
   return (
+    <PremiumGate feature="AI নিউট্রিশন চ্যাট">
     <div className="flex flex-col h-[calc(100vh-8rem)]">
       {/* Header */}
       <div className="px-4 pt-4 pb-2">
@@ -272,6 +274,7 @@ const NutritionChat = () => {
         </form>
       </div>
     </div>
+    </PremiumGate>
   );
 };
 

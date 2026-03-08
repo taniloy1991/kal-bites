@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, Sparkles, Loader2 } from "lucide-react";
+import { Download, Sparkles, Loader2, Crown } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, CartesianGrid } from "recharts";
@@ -8,6 +8,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { getWeeklyMealData, getProfile, getMonthlyMealData, type Profile } from "@/lib/api";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { usePremium } from "@/hooks/usePremium";
+import { useNavigate } from "react-router-dom";
 
 function calculateBMI(weightKg: number, heightCm: number) {
   const heightM = heightCm / 100;
@@ -17,6 +19,8 @@ function calculateBMI(weightKg: number, heightCm: number) {
 const ProgressPage = () => {
   const { user } = useAuth();
   const { t } = useLanguage();
+  const { isPremium } = usePremium();
+  const navigate = useNavigate();
   const [weekly, setWeekly] = useState<{ date: string; calories: number }[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [tips, setTips] = useState<{ emoji: string; tip: string }[]>([]);
@@ -177,7 +181,8 @@ const ProgressPage = () => {
         </CardContent>
       </Card>
 
-      {/* AI Health Tips */}
+      {/* AI Health Tips - Premium */}
+      {isPremium ? (
       <Card>
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
@@ -205,8 +210,21 @@ const ProgressPage = () => {
           )}
         </CardContent>
       </Card>
+      ) : (
+      <Card className="border-primary/20 bg-primary/5">
+        <CardContent className="flex flex-col items-center gap-2 py-6">
+          <Crown className="h-6 w-6 text-primary" />
+          <p className="text-sm font-medium">AI হেলথ টিপস ও রিপোর্ট এক্সপোর্ট</p>
+          <p className="text-xs text-muted-foreground">প্রিমিয়াম ফিচার</p>
+          <Button size="sm" className="gap-2 mt-1" onClick={() => navigate("/paywall")}>
+            <Crown className="h-3 w-3" /> আপগ্রেড করুন
+          </Button>
+        </CardContent>
+      </Card>
+      )}
 
-      {/* CSV Export */}
+      {/* CSV Export - Premium */}
+      {isPremium && (
       <Card>
         <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><Download className="h-4 w-4" /> {t("export_csv")}</CardTitle></CardHeader>
         <CardContent>
@@ -216,6 +234,7 @@ const ProgressPage = () => {
           </div>
         </CardContent>
       </Card>
+      )}
     </div>
   );
 };
