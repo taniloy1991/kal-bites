@@ -181,7 +181,8 @@ const ProgressPage = () => {
         </CardContent>
       </Card>
 
-      {/* AI Health Tips */}
+      {/* AI Health Tips - Premium */}
+      {isPremium ? (
       <Card>
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
@@ -209,8 +210,21 @@ const ProgressPage = () => {
           )}
         </CardContent>
       </Card>
+      ) : (
+      <Card className="border-primary/20 bg-primary/5">
+        <CardContent className="flex flex-col items-center gap-2 py-6">
+          <Crown className="h-6 w-6 text-primary" />
+          <p className="text-sm font-medium">AI হেলথ টিপস ও রিপোর্ট এক্সপোর্ট</p>
+          <p className="text-xs text-muted-foreground">প্রিমিয়াম ফিচার</p>
+          <Button size="sm" className="gap-2 mt-1" onClick={() => navigate("/paywall")}>
+            <Crown className="h-3 w-3" /> আপগ্রেড করুন
+          </Button>
+        </CardContent>
+      </Card>
+      )}
 
-      {/* CSV Export */}
+      {/* CSV Export - Premium */}
+      {isPremium && (
       <Card>
         <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><Download className="h-4 w-4" /> {t("export_csv")}</CardTitle></CardHeader>
         <CardContent>
@@ -220,6 +234,7 @@ const ProgressPage = () => {
           </div>
         </CardContent>
       </Card>
+      )}
     </div>
   );
 };
