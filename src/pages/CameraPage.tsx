@@ -127,6 +127,7 @@ const CameraPage = () => {
           </CardContent>
         </Card>
       ) : (
+        canScan ? (
         <div
           className="flex aspect-square w-full max-w-xs cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 transition-colors hover:border-primary/50"
           onClick={handleCapture}
@@ -134,6 +135,7 @@ const CameraPage = () => {
           <Camera className="h-12 w-12 text-primary/50" />
           <p className="mt-3 text-sm text-muted-foreground">ট্যাপ করে ছবি তুলুন</p>
         </div>
+        ) : null
       )}
 
       <div className="flex w-full gap-3">
