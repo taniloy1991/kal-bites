@@ -53,6 +53,39 @@ export type Database = {
         }
         Relationships: []
       }
+      fasting_logs: {
+        Row: {
+          completed: boolean
+          created_at: string
+          ended_at: string | null
+          id: string
+          plan: string
+          started_at: string
+          target_hours: number
+          user_id: string
+        }
+        Insert: {
+          completed?: boolean
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          plan?: string
+          started_at?: string
+          target_hours?: number
+          user_id: string
+        }
+        Update: {
+          completed?: boolean
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          plan?: string
+          started_at?: string
+          target_hours?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       food_items: {
         Row: {
           calories: number
@@ -89,6 +122,30 @@ export type Database = {
           name_en?: string
           protein?: number
           serving?: string
+        }
+        Relationships: []
+      }
+      friendships: {
+        Row: {
+          created_at: string
+          friend_id: string
+          id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          friend_id: string
+          id?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          friend_id?: string
+          id?: string
+          status?: string
+          user_id?: string
         }
         Relationships: []
       }

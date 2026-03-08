@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AppLayout from "@/components/AppLayout";
 import Login from "@/pages/Login";
@@ -18,6 +19,9 @@ import ResultPage from "@/pages/ResultPage";
 import FoodSearch from "@/pages/FoodSearch";
 import NutritionChat from "@/pages/NutritionChat";
 import FoodGallery from "@/pages/FoodGallery";
+import Leaderboard from "@/pages/Leaderboard";
+import MealPlanner from "@/pages/MealPlanner";
+import FastingTracker from "@/pages/FastingTracker";
 import FoodLog from "@/pages/FoodLog";
 import ProgressPage from "@/pages/ProgressPage";
 import ProfilePage from "@/pages/ProfilePage";
@@ -47,6 +51,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <LanguageProvider>
+        <ThemeProvider>
         <Toaster />
         <Sonner />
         <BrowserRouter>
@@ -67,6 +72,9 @@ const App = () => (
                   <Route path="/search" element={<FoodSearch />} />
                   <Route path="/ai-chat" element={<NutritionChat />} />
                   <Route path="/gallery" element={<FoodGallery />} />
+                  <Route path="/leaderboard" element={<Leaderboard />} />
+                  <Route path="/meal-planner" element={<MealPlanner />} />
+                  <Route path="/fasting" element={<FastingTracker />} />
                   <Route path="/food-log" element={<FoodLog />} />
                   <Route path="/progress" element={<ProgressPage />} />
                   <Route path="/profile" element={<ProfilePage />} />
@@ -80,6 +88,7 @@ const App = () => (
             </AppInit>
           </AuthProvider>
         </BrowserRouter>
+        </ThemeProvider>
       </LanguageProvider>
     </TooltipProvider>
   </QueryClientProvider>

@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { User, Target, Activity, Ruler, Weight, Crown, LogOut, Pencil, Bell, Globe, Shield } from "lucide-react";
+import { User, Target, Activity, Ruler, Weight, Crown, LogOut, Pencil, Bell, Globe, Shield, Moon, Sun, Trophy, Utensils, Timer, ImageIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { getProfile, type Profile } from "@/lib/api";
 import { getReminderSettings, saveReminderSettings, requestNotificationPermission, type ReminderSettings } from "@/lib/reminders";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +22,7 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { t, lang, setLang } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [reminders, setReminders] = useState<ReminderSettings>(getReminderSettings());
   const [isAdmin, setIsAdmin] = useState(false);
@@ -130,14 +132,29 @@ const ProfilePage = () => {
         </CardContent>
       </Card>
 
-      {/* Language Toggle */}
+      {/* Theme & Language */}
       <Card>
-        <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><Globe className="h-4 w-4" /> {t("language")}</CardTitle></CardHeader>
-        <CardContent>
+        <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base">{theme === "dark" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />} থিম ও ভাষা</CardTitle></CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-sm">ডার্ক মোড</span>
+            <Switch checked={theme === "dark"} onCheckedChange={toggleTheme} />
+          </div>
           <div className="flex gap-2">
             <Button variant={lang === "bn" ? "default" : "outline"} size="sm" className="flex-1" onClick={() => setLang("bn")}>বাংলা</Button>
             <Button variant={lang === "en" ? "default" : "outline"} size="sm" className="flex-1" onClick={() => setLang("en")}>English</Button>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Quick Links to New Features */}
+      <Card>
+        <CardHeader className="pb-2"><CardTitle className="text-base">আরও ফিচার</CardTitle></CardHeader>
+        <CardContent className="grid grid-cols-2 gap-2">
+          <Button variant="outline" size="sm" className="gap-2 justify-start" onClick={() => navigate("/leaderboard")}><Trophy className="h-4 w-4 text-amber-500" /> লিডারবোর্ড</Button>
+          <Button variant="outline" size="sm" className="gap-2 justify-start" onClick={() => navigate("/meal-planner")}><Utensils className="h-4 w-4 text-primary" /> মিল প্ল্যান</Button>
+          <Button variant="outline" size="sm" className="gap-2 justify-start" onClick={() => navigate("/fasting")}><Timer className="h-4 w-4 text-primary" /> ফাস্টিং</Button>
+          <Button variant="outline" size="sm" className="gap-2 justify-start" onClick={() => navigate("/gallery")}><ImageIcon className="h-4 w-4 text-primary" /> গ্যালারি</Button>
         </CardContent>
       </Card>
 
