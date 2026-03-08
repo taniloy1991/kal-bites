@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Check, Minus, Plus } from "lucide-react";
+import { Check, Minus, Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
 import { addMealLog } from "@/lib/api";
+import { supabase } from "@/integrations/supabase/client";
 import { type MealType, mealTypeLabels } from "@/lib/meal-store";
 import { toast } from "sonner";
 
@@ -45,9 +46,27 @@ const ResultPage = () => {
     fat: Math.round(result.fat * servings),
   };
 
+  const [saving, setSaving] = useState(false);
+
+  const uploadPhoto = async (): Promise<string | null> => {
+    const photoFile = location.state?.photoFile as File | undefined;
+    if (!photoFile || !user) return null;
+    const ext = photoFile.name.split(".").pop() || "jpg";
+    const path = `${user.id}/${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from("food-photos").upload(path, photoFile, { upsert: false });
+    if (error) {
+      console.error("Photo upload error:", error);
+      return null;
+    }
+    const { data: urlData } = supabase.storage.from("food-photos").getPublicUrl(path);
+    return urlData.publicUrl;
+  };
+
   const handleAdd = async () => {
     if (!user) return;
+    setSaving(true);
     try {
+      const photoUrl = await uploadPhoto();
       await addMealLog({
         user_id: user.id,
         name: result.name,
@@ -57,13 +76,14 @@ const ResultPage = () => {
         fat: scaled.fat,
         meal_type: mealType,
         log_date: new Date().toISOString().split("T")[0],
-        photo_url: location.state?.photoUrl || null,
+        photo_url: photoUrl,
       });
       toast.success("খাবার যোগ করা হয়েছে!");
       navigate("/dashboard");
     } catch {
       toast.error("যোগ করতে সমস্যা হয়েছে");
     }
+    setSaving(false);
   };
 
   return (
@@ -138,8 +158,9 @@ const ResultPage = () => {
         </CardContent>
       </Card>
 
-      <Button className="w-full gap-2" size="lg" onClick={handleAdd}>
-        <Check className="h-4 w-4" /> খাবার যোগ করুন
+      <Button className="w-full gap-2" size="lg" onClick={handleAdd} disabled={saving}>
+        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+        {saving ? "সেভ হচ্ছে..." : "খাবার যোগ করুন"}
       </Button>
     </div>
   );
