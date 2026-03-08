@@ -171,6 +171,9 @@ const Dashboard = () => {
         </CardContent>
       </Card>
 
+      {/* Weekly Challenges */}
+      <WeeklyChallenges />
+
       {/* Today's Meals */}
       <Card>
         <CardHeader className="pb-2"><CardTitle className="text-lg">আজকের খাবার</CardTitle></CardHeader>
