@@ -101,9 +101,9 @@ export async function updateStreakOnLog(userId: string): Promise<{ newBadges: Ba
   const streakData = { current_streak: newStreak, longest_streak: longestStreak, xp, last_log_date: today, updated_at: new Date().toISOString() };
 
   if (existing.last_log_date === null) {
-    await supabase.from("user_streaks" as any).insert({ user_id: userId, ...streakData });
+    await supabase.from("user_streaks").insert({ user_id: userId, ...streakData });
   } else {
-    await supabase.from("user_streaks" as any).update(streakData).eq("user_id", userId);
+    await supabase.from("user_streaks").update(streakData).eq("user_id", userId);
   }
 
   // Check for new badges
