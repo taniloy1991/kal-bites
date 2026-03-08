@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Camera, Plus, Droplets, RotateCcw, Minus } from "lucide-react";
+import { Camera, Plus, Droplets, RotateCcw, Minus, ImageIcon } from "lucide-react";
 import WeeklyChallenges from "@/components/WeeklyChallenges";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -218,9 +218,10 @@ const Dashboard = () => {
         </Card>
       )}
 
-      <div className="grid grid-cols-2 gap-3 pb-4">
-        <Button variant="outline" className="gap-2" onClick={() => navigate("/search")}><Plus className="h-4 w-4" /> ম্যানুয়াল যোগ</Button>
-        <Button className="gap-2" onClick={() => navigate("/camera")}><Camera className="h-4 w-4" /> স্ক্যান করুন</Button>
+      <div className="grid grid-cols-3 gap-3 pb-4">
+        <Button variant="outline" className="gap-2" onClick={() => navigate("/search")}><Plus className="h-4 w-4" /> ম্যানুয়াল</Button>
+        <Button className="gap-2" onClick={() => navigate("/camera")}><Camera className="h-4 w-4" /> স্ক্যান</Button>
+        <Button variant="outline" className="gap-2" onClick={() => navigate("/gallery")}><ImageIcon className="h-4 w-4" /> গ্যালারি</Button>
       </div>
 
       {/* Re-add Dialog */}

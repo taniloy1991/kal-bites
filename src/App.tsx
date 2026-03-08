@@ -17,6 +17,7 @@ import CameraPage from "@/pages/CameraPage";
 import ResultPage from "@/pages/ResultPage";
 import FoodSearch from "@/pages/FoodSearch";
 import NutritionChat from "@/pages/NutritionChat";
+import FoodGallery from "@/pages/FoodGallery";
 import FoodLog from "@/pages/FoodLog";
 import ProgressPage from "@/pages/ProgressPage";
 import ProfilePage from "@/pages/ProfilePage";
@@ -65,6 +66,7 @@ const App = () => (
                   <Route path="/result" element={<ResultPage />} />
                   <Route path="/search" element={<FoodSearch />} />
                   <Route path="/ai-chat" element={<NutritionChat />} />
+                  <Route path="/gallery" element={<FoodGallery />} />
                   <Route path="/food-log" element={<FoodLog />} />
                   <Route path="/progress" element={<ProgressPage />} />
                   <Route path="/profile" element={<ProfilePage />} />
