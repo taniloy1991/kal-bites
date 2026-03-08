@@ -122,7 +122,7 @@ export async function updateStreakOnLog(userId: string): Promise<{ newBadges: Ba
 
   // Update XP if badges earned
   if (newBadges.length > 0) {
-    await supabase.from("user_streaks" as any).update({ xp }).eq("user_id", userId);
+    await supabase.from("user_streaks").update({ xp }).eq("user_id", userId);
   }
 
   return { newBadges, streak: { ...streakData, xp } };
