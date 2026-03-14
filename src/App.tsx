@@ -29,8 +29,7 @@ import ProfilePage from "@/pages/ProfilePage";
 import EditProfile from "@/pages/EditProfile";
 import Paywall from "@/pages/Paywall";
 import InstallPage from "@/pages/InstallPage";
-import AdminPayments from "@/pages/AdminPayments";
-import AdminUsers from "@/pages/AdminUsers";
+import AdminPanel from "@/pages/AdminPanel";
 import AdminFoodItems from "@/pages/AdminFoodItems";
 import NotFound from "@/pages/NotFound";
 import { initReminders } from "@/lib/reminders";
@@ -84,9 +83,8 @@ const App = () => (
                   <Route path="/edit-profile" element={<EditProfile />} />
                   <Route path="/paywall" element={<Paywall />} />
                 </Route>
-                <Route path="/admin/payments" element={<ProtectedRoute><AdminPayments /></ProtectedRoute>} />
+                <Route path="/admin" element={<ProtectedRoute><AdminPanel /></ProtectedRoute>} />
                 <Route path="/admin/food-items" element={<ProtectedRoute><AdminFoodItems /></ProtectedRoute>} />
-                <Route path="/admin/users" element={<ProtectedRoute><AdminUsers /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </AppInit>
