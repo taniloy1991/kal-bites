@@ -30,6 +30,7 @@ import EditProfile from "@/pages/EditProfile";
 import Paywall from "@/pages/Paywall";
 import InstallPage from "@/pages/InstallPage";
 import AdminPayments from "@/pages/AdminPayments";
+import AdminUsers from "@/pages/AdminUsers";
 import AdminFoodItems from "@/pages/AdminFoodItems";
 import NotFound from "@/pages/NotFound";
 import { initReminders } from "@/lib/reminders";
