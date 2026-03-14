@@ -184,6 +184,7 @@ const ProfilePage = () => {
         <Card className="border-primary/30 bg-primary/5">
           <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><Shield className="h-4 w-4 text-primary" /> Admin Panel</CardTitle></CardHeader>
           <CardContent className="space-y-2">
+            <Button variant="outline" size="sm" className="w-full" onClick={() => navigate("/admin/users")}>👥 ইউজার ম্যানেজমেন্ট</Button>
             <Button variant="outline" size="sm" className="w-full" onClick={() => navigate("/admin/food-items")}>🍛 Food Items Management</Button>
             <Button variant="outline" size="sm" className="w-full" onClick={() => navigate("/admin/payments")}>💰 Payment Verification</Button>
           </CardContent>
