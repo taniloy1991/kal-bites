@@ -30,6 +30,7 @@ import EditProfile from "@/pages/EditProfile";
 import Paywall from "@/pages/Paywall";
 import InstallPage from "@/pages/InstallPage";
 import AdminPayments from "@/pages/AdminPayments";
+import AdminUsers from "@/pages/AdminUsers";
 import AdminFoodItems from "@/pages/AdminFoodItems";
 import NotFound from "@/pages/NotFound";
 import { initReminders } from "@/lib/reminders";
@@ -85,6 +86,7 @@ const App = () => (
                 </Route>
                 <Route path="/admin/payments" element={<ProtectedRoute><AdminPayments /></ProtectedRoute>} />
                 <Route path="/admin/food-items" element={<ProtectedRoute><AdminFoodItems /></ProtectedRoute>} />
+                <Route path="/admin/users" element={<ProtectedRoute><AdminUsers /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </AppInit>
