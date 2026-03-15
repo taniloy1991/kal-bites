@@ -51,7 +51,12 @@ const Signup = () => {
             </div>
             <div>
               <label className="text-sm font-medium text-muted-foreground">পাসওয়ার্ড</label>
-              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="কমপক্ষে ৬ অক্ষর" className="mt-1" required />
+              <div className="relative mt-1">
+                <Input type={showPass ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="কমপক্ষে ৬ অক্ষর" className="pr-10" required />
+                <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                  {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
             <Button type="submit" className="w-full gap-2" disabled={loading}>
               <UserPlus className="h-4 w-4" /> {loading ? "তৈরি হচ্ছে..." : "সাইন আপ"}
