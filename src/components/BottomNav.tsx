@@ -1,4 +1,4 @@
-import { Home, Search, Camera, Bot, BarChart3 } from "lucide-react";
+import { Home, Search, Camera, Bot, User } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
