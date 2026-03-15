@@ -1,4 +1,4 @@
-import { Home, Search, Camera, Bot, BarChart3 } from "lucide-react";
+import { Home, Search, Camera, Bot, User } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -13,7 +13,7 @@ const BottomNav = () => {
     { path: "/search", icon: Search, label: t("nav_search") },
     { path: "/camera", icon: Camera, label: t("nav_scan"), isCenter: true },
     { path: "/ai-chat", icon: Bot, label: "AI চ্যাট" },
-    { path: "/progress", icon: BarChart3, label: t("nav_progress") },
+    { path: "/profile", icon: User, label: t("profile") },
   ];
 
   return (
