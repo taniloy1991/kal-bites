@@ -53,7 +53,6 @@ const Login = () => {
                 </button>
               </div>
             </div>
-            </div>
             <Button type="submit" className="w-full gap-2" disabled={loading}>
               <LogIn className="h-4 w-4" /> {loading ? "লগইন হচ্ছে..." : "লগইন"}
             </Button>
