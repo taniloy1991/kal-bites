@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search } from "lucide-react";
+import { Search, ScanLine, Sparkles, BookPlus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 
 const FoodSearch = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [mealType, setMealType] = useState<MealType>("lunch");
 
@@ -40,8 +41,24 @@ const FoodSearch = () => {
   };
 
   return (
-    <div className="space-y-4 px-4 pt-6">
+    <div className="space-y-4 px-4 pt-6 pb-24">
       <h1 className="text-2xl font-bold">খাবার খুঁজুন</h1>
+
+      <div className="grid grid-cols-3 gap-2">
+        <Button variant="outline" className="flex h-auto flex-col gap-1 py-3" onClick={() => navigate("/barcode")}>
+          <ScanLine className="h-5 w-5 text-primary" />
+          <span className="text-[11px]">বারকোড</span>
+        </Button>
+        <Button variant="outline" className="flex h-auto flex-col gap-1 py-3" onClick={() => navigate("/quick-add")}>
+          <Sparkles className="h-5 w-5 text-primary" />
+          <span className="text-[11px]">দ্রুত AI</span>
+        </Button>
+        <Button variant="outline" className="flex h-auto flex-col gap-1 py-3" onClick={() => navigate("/custom-foods")}>
+          <BookPlus className="h-5 w-5 text-primary" />
+          <span className="text-[11px]">আমার রেসিপি</span>
+        </Button>
+      </div>
+
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ভাত, ডাল, মাছ..." className="pl-10" />

@@ -17,6 +17,9 @@ import Dashboard from "@/pages/Dashboard";
 import CameraPage from "@/pages/CameraPage";
 import ResultPage from "@/pages/ResultPage";
 import FoodSearch from "@/pages/FoodSearch";
+import BarcodeScannerPage from "@/pages/BarcodeScannerPage";
+import QuickAddPage from "@/pages/QuickAddPage";
+import CustomFoodsPage from "@/pages/CustomFoodsPage";
 import NutritionChat from "@/pages/NutritionChat";
 import FoodGallery from "@/pages/FoodGallery";
 import Leaderboard from "@/pages/Leaderboard";
@@ -71,6 +74,9 @@ const App = () => (
                   <Route path="/camera" element={<CameraPage />} />
                   <Route path="/result" element={<ResultPage />} />
                   <Route path="/search" element={<FoodSearch />} />
+                  <Route path="/barcode" element={<BarcodeScannerPage />} />
+                  <Route path="/quick-add" element={<QuickAddPage />} />
+                  <Route path="/custom-foods" element={<CustomFoodsPage />} />
                   <Route path="/ai-chat" element={<NutritionChat />} />
                   <Route path="/gallery" element={<FoodGallery />} />
                   <Route path="/leaderboard" element={<Leaderboard />} />

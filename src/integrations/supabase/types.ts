@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      custom_foods: {
+        Row: {
+          barcode: string | null
+          calories: number
+          carbs: number
+          created_at: string
+          fat: number
+          id: string
+          ingredients: string | null
+          is_recipe: boolean
+          name: string
+          name_en: string
+          protein: number
+          serving: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          barcode?: string | null
+          calories?: number
+          carbs?: number
+          created_at?: string
+          fat?: number
+          id?: string
+          ingredients?: string | null
+          is_recipe?: boolean
+          name: string
+          name_en?: string
+          protein?: number
+          serving?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          barcode?: string | null
+          calories?: number
+          carbs?: number
+          created_at?: string
+          fat?: number
+          id?: string
+          ingredients?: string | null
+          is_recipe?: boolean
+          name?: string
+          name_en?: string
+          protein?: number
+          serving?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       daily_summaries: {
         Row: {
           created_at: string

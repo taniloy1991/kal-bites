@@ -3,6 +3,9 @@ project_id = "rnqygzcwzwqfymiysmlz"
 [functions.analyze-food]
 verify_jwt = false
 
+[functions.analyze-text-food]
+verify_jwt = false
+
 [functions.health-tips]
 verify_jwt = false
 
