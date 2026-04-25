@@ -211,6 +211,13 @@ const Dashboard = () => {
         </CardContent>
       </Card>
 
+      {/* Frequent Meals - Memory */}
+      <FrequentMealsCard onAdded={async () => {
+        if (!user) return;
+        const s = await getTodaySummary(user.id);
+        setSummary(s);
+      }} />
+
       {/* Recent Meals - Quick Re-add */}
       {recentMeals.length > 0 && (
         <Card>
