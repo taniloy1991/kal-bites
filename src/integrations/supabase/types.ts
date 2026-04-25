@@ -104,6 +104,42 @@ export type Database = {
         }
         Relationships: []
       }
+      exercise_logs: {
+        Row: {
+          calories_burned: number
+          created_at: string
+          duration_minutes: number
+          exercise_type: string
+          id: string
+          log_date: string
+          name: string
+          notes: string | null
+          user_id: string
+        }
+        Insert: {
+          calories_burned?: number
+          created_at?: string
+          duration_minutes?: number
+          exercise_type?: string
+          id?: string
+          log_date?: string
+          name: string
+          notes?: string | null
+          user_id: string
+        }
+        Update: {
+          calories_burned?: number
+          created_at?: string
+          duration_minutes?: number
+          exercise_type?: string
+          id?: string
+          log_date?: string
+          name?: string
+          notes?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       fasting_logs: {
         Row: {
           completed: boolean

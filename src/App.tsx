@@ -20,6 +20,7 @@ import FoodSearch from "@/pages/FoodSearch";
 import BarcodeScannerPage from "@/pages/BarcodeScannerPage";
 import QuickAddPage from "@/pages/QuickAddPage";
 import CustomFoodsPage from "@/pages/CustomFoodsPage";
+import ExercisePage from "@/pages/ExercisePage";
 import NutritionChat from "@/pages/NutritionChat";
 import FoodGallery from "@/pages/FoodGallery";
 import Leaderboard from "@/pages/Leaderboard";
@@ -77,6 +78,7 @@ const App = () => (
                   <Route path="/barcode" element={<BarcodeScannerPage />} />
                   <Route path="/quick-add" element={<QuickAddPage />} />
                   <Route path="/custom-foods" element={<CustomFoodsPage />} />
+                  <Route path="/exercise" element={<ExercisePage />} />
                   <Route path="/ai-chat" element={<NutritionChat />} />
                   <Route path="/gallery" element={<FoodGallery />} />
                   <Route path="/leaderboard" element={<Leaderboard />} />

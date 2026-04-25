@@ -215,3 +215,59 @@ export async function getRecentUniqueMeals(userId: string, days = 3): Promise<Me
   }
   return unique.slice(0, 10);
 }
+
+// ---- Frequent Meals (memory) ----
+
+export async function getFrequentMeals(userId: string, days = 30, limit = 8): Promise<Array<MealLog & { freq: number }>> {
+  const startDate = new Date();
+  startDate.setDate(startDate.getDate() - days);
+  const { data } = await supabase
+    .from("meal_logs")
+    .select("*")
+    .eq("user_id", userId)
+    .gte("log_date", startDate.toISOString().split("T")[0])
+    .order("created_at", { ascending: false });
+
+  const counts = new Map<string, { meal: MealLog; freq: number }>();
+  for (const m of data || []) {
+    const key = m.name.trim().toLowerCase();
+    const existing = counts.get(key);
+    if (existing) existing.freq++;
+    else counts.set(key, { meal: m, freq: 1 });
+  }
+  return Array.from(counts.values())
+    .sort((a, b) => b.freq - a.freq)
+    .slice(0, limit)
+    .map((x) => ({ ...x.meal, freq: x.freq }));
+}
+
+// ---- Exercise Logs ----
+
+export type ExerciseLog = Tables<"exercise_logs">;
+
+export async function addExerciseLog(entry: TablesInsert<"exercise_logs">) {
+  const { data, error } = await supabase.from("exercise_logs").insert(entry).select().single();
+  if (error) throw error;
+  return data;
+}
+
+export async function getTodayExerciseLogs(userId: string): Promise<ExerciseLog[]> {
+  const today = new Date().toISOString().split("T")[0];
+  const { data } = await supabase
+    .from("exercise_logs")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("log_date", today)
+    .order("created_at", { ascending: false });
+  return data || [];
+}
+
+export async function deleteExerciseLog(id: string) {
+  const { error } = await supabase.from("exercise_logs").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export async function getTodayCaloriesBurned(userId: string): Promise<number> {
+  const logs = await getTodayExerciseLogs(userId);
+  return logs.reduce((s, l) => s + l.calories_burned, 0);
+}
