@@ -3,6 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { Camera, Plus, Droplets, RotateCcw, Minus, ImageIcon } from "lucide-react";
 import WeeklyChallenges from "@/components/WeeklyChallenges";
 import StreakWidget from "@/components/StreakWidget";
+import CalorieDeficitCard from "@/components/CalorieDeficitCard";
+import MacroInsightCard from "@/components/MacroInsightCard";
+import FrequentMealsCard from "@/components/FrequentMealsCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -132,6 +135,9 @@ const Dashboard = () => {
       {/* Streak & XP */}
       <StreakWidget />
 
+      {/* Calorie Deficit / Surplus + Exercise */}
+      <CalorieDeficitCard />
+
       {/* Macros */}
       <div className="grid grid-cols-3 gap-3">
         {[
@@ -151,6 +157,9 @@ const Dashboard = () => {
           </Card>
         ))}
       </div>
+
+      {/* Macro / Protein Insight */}
+      <MacroInsightCard />
 
       {/* Water Tracker */}
       <Card>
